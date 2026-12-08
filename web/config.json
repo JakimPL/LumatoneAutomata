@@ -1,0 +1,40 @@
+{
+    "activeKeyField": "lumatone",
+    "keyFields": {
+        "lumatone": {
+            "type": "lumatone",
+            "coefficients": [1, -2]
+        },
+        "rhombus": {
+            "type": "rhombus",
+            "rows": 7,
+            "columns": 7,
+            "coefficients": [3, -2]
+        }
+    },
+    "rule": "3,4;2",
+    "intervals": [2, 2, 3, 2, 3],
+    "centerNote": 64,
+    "randomDensity": 0.1,
+    "tempo": 90,
+    "arpeggio": 0.5,
+    "pianoManifest": "samples/manifest.json",
+    "historyLimit": 1000,
+    "startPattern": "random",
+    "noteLabels": "auto",
+    "standbyBrightness": 0.07,
+    "pitchClassColors": [
+        "#ff4d4d",
+        "#ff7a2f",
+        "#ffb020",
+        "#e6d820",
+        "#8fe03a",
+        "#2fd97a",
+        "#1fd9c0",
+        "#22c8f5",
+        "#4b94ff",
+        "#7a78ff",
+        "#b866ff",
+        "#f24de0"
+    ]
+}

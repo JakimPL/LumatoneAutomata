@@ -1,0 +1,126 @@
+{
+    "soundFont": "FluidR3_GM.sf2",
+    "sampleRate": 44100,
+    "samples": [
+        {
+            "note": 21,
+            "file": "piano-021.mp3"
+        },
+        {
+            "note": 24,
+            "file": "piano-024.mp3"
+        },
+        {
+            "note": 27,
+            "file": "piano-027.mp3"
+        },
+        {
+            "note": 30,
+            "file": "piano-030.mp3"
+        },
+        {
+            "note": 33,
+            "file": "piano-033.mp3"
+        },
+        {
+            "note": 36,
+            "file": "piano-036.mp3"
+        },
+        {
+            "note": 39,
+            "file": "piano-039.mp3"
+        },
+        {
+            "note": 42,
+            "file": "piano-042.mp3"
+        },
+        {
+            "note": 45,
+            "file": "piano-045.mp3"
+        },
+        {
+            "note": 48,
+            "file": "piano-048.mp3"
+        },
+        {
+            "note": 51,
+            "file": "piano-051.mp3"
+        },
+        {
+            "note": 54,
+            "file": "piano-054.mp3"
+        },
+        {
+            "note": 57,
+            "file": "piano-057.mp3"
+        },
+        {
+            "note": 60,
+            "file": "piano-060.mp3"
+        },
+        {
+            "note": 63,
+            "file": "piano-063.mp3"
+        },
+        {
+            "note": 66,
+            "file": "piano-066.mp3"
+        },
+        {
+            "note": 69,
+            "file": "piano-069.mp3"
+        },
+        {
+            "note": 72,
+            "file": "piano-072.mp3"
+        },
+        {
+            "note": 75,
+            "file": "piano-075.mp3"
+        },
+        {
+            "note": 78,
+            "file": "piano-078.mp3"
+        },
+        {
+            "note": 81,
+            "file": "piano-081.mp3"
+        },
+        {
+            "note": 84,
+            "file": "piano-084.mp3"
+        },
+        {
+            "note": 87,
+            "file": "piano-087.mp3"
+        },
+        {
+            "note": 90,
+            "file": "piano-090.mp3"
+        },
+        {
+            "note": 93,
+            "file": "piano-093.mp3"
+        },
+        {
+            "note": 96,
+            "file": "piano-096.mp3"
+        },
+        {
+            "note": 99,
+            "file": "piano-099.mp3"
+        },
+        {
+            "note": 102,
+            "file": "piano-102.mp3"
+        },
+        {
+            "note": 105,
+            "file": "piano-105.mp3"
+        },
+        {
+            "note": 108,
+            "file": "piano-108.mp3"
+        }
+    ]
+}

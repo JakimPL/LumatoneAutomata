@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumatone Automata</title>
+<meta name="claude:search" content="Lumatone Automata is a playable picture of a 280-key hexagonal isomorphic keyboard that runs a cellular automaton. You light keys by dragging across them, then step through generations, each one played as a chord, or let it play by itself at a chosen tempo. The page looks like a silver hardware instrument seen from above, with glowing colored hex keys and a row of pill-shaped buttons. Also known as a hex grid game of life or generative music toy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/settings.css">
+</head>
+<body>
+<main class="stage" id="stage">
+    <p class="boot-note">Lumatone Automata is loading. If this message stays, serve this folder with a local web server and open the page from there.</p>
+
+    <section class="case" id="case" data-orientation="horizontal" data-message-label="case.label">
+        <header class="panel" id="panel">
+            <div class="panel__status">
+                <div class="panel__identity">
+                    <svg class="panel__mark" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5z"/>
+                        <path d="M12 8 15.5 10v4L12 16 8.5 14v-4z" class="panel__mark-core"/>
+                    </svg>
+                    <h1 class="panel__title" data-message="panel.title"></h1>
+                </div>
+                <dl class="readout">
+                    <div class="readout__cell">
+                        <dt data-message="readout.generation"></dt>
+                        <dd id="readout-generation"></dd>
+                    </div>
+                    <div class="readout__cell">
+                        <dt data-message="readout.lit"></dt>
+                        <dd id="readout-lit"></dd>
+                    </div>
+                    <div class="readout__cell readout__cell--key">
+                        <dt data-message="readout.key"></dt>
+                        <dd id="readout-key"></dd>
+                    </div>
+                    <div class="readout__cell readout__cell--sound">
+                        <dt data-message="readout.sound"></dt>
+                        <dd id="readout-sound"></dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="controls" id="controls">
+                <div class="control-group">
+                    <div class="hints" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd></div>
+                    <div class="pill">
+                        <button type="button" class="cap-button" id="button-step-back" data-command="stepBack" data-message-label="controls.stepBack.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon__solid" d="M18 6.5 9.5 12l8.5 5.5z"/><path d="M6.5 6.5v11"/></svg>
+                        </button>
+                        <button type="button" class="cap-button" id="button-step-silently" data-command="stepSilently" data-message-label="controls.stepSilently.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon__solid" d="M6 6.5 14.5 12 6 17.5z"/><path d="M17.5 6.5v11"/></svg>
+                        </button>
+                    </div>
+                    <div class="legends" aria-hidden="true">
+                        <span data-message="controls.stepBack.legend"></span>
+                        <span data-message="controls.stepSilently.legend"></span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="hints" aria-hidden="true"><kbd>Space</kbd><kbd>P</kbd></div>
+                    <div class="pill">
+                        <button type="button" class="cap-button" id="button-step-and-play" data-command="stepAndPlay" data-message-label="controls.stepAndPlay.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon__solid" d="M5 6 13.5 12 5 18z"/><path d="M16.5 9a4.2 4.2 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></svg>
+                        </button>
+                        <button type="button" class="cap-button cap-button--lamp" id="button-toggle-autoplay" data-command="toggleAutoplay" aria-pressed="false" data-message-label="controls.toggleAutoplay.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5 20 8l-3.5 3.5"/><path d="M4 11.5V11a3 3 0 0 1 3-3h13"/><path d="M7.5 19.5 4 16l3.5-3.5"/><path d="M20 12.5v.5a3 3 0 0 1-3 3H4"/></svg>
+                        </button>
+                    </div>
+                    <div class="legends" aria-hidden="true">
+                        <span data-message="controls.stepAndPlay.legend"></span>
+                        <span data-message="controls.toggleAutoplay.legend"></span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="hints" aria-hidden="true"><kbd>−</kbd><kbd>+</kbd></div>
+                    <div class="pill">
+                        <button type="button" class="cap-button" id="button-slower" data-command="slower" data-message-label="controls.slower.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12h11"/></svg>
+                        </button>
+                        <button type="button" class="cap-button" id="button-faster" data-command="faster" data-message-label="controls.faster.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12h11M12 6.5v11"/></svg>
+                        </button>
+                    </div>
+                    <div class="legends legends--single">
+                        <span id="legend-tempo" aria-live="polite"></span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="hints" aria-hidden="true"><kbd>R</kbd><kbd>⌫</kbd></div>
+                    <div class="pill">
+                        <button type="button" class="cap-button" id="button-randomize" data-command="randomize" data-message-label="controls.randomize.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><circle class="icon__solid" cx="9" cy="9" r="1.2"/><circle class="icon__solid" cx="15" cy="9" r="1.2"/><circle class="icon__solid" cx="12" cy="12" r="1.2"/><circle class="icon__solid" cx="9" cy="15" r="1.2"/><circle class="icon__solid" cx="15" cy="15" r="1.2"/></svg>
+                        </button>
+                        <button type="button" class="cap-button" id="button-clear" data-command="clear" data-message-label="controls.clear.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19.4 7.75v8.5L12 20.5 4.6 16.25v-8.5z"/><path d="m9.5 9.5 5 5m0-5-5 5"/></svg>
+                        </button>
+                    </div>
+                    <div class="legends" aria-hidden="true">
+                        <span data-message="controls.randomize.legend"></span>
+                        <span data-message="controls.clear.legend"></span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="hints" aria-hidden="true"><kbd>↵</kbd><kbd>C</kbd></div>
+                    <div class="pill">
+                        <button type="button" class="cap-button" id="button-copy-keys" data-command="copyKeys" data-message-label="controls.copyKeys.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/></svg>
+                        </button>
+                        <button type="button" class="cap-button" id="button-copy-setup" data-command="copySetup" data-message-label="controls.copySetup.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5c-2 0-2.5 1-2.5 2.5v2.5c0 1.2-.6 2-2 2.5 1.4.5 2 1.3 2 2.5V17c0 1.5.5 2.5 2.5 2.5"/><path d="M15 4.5c2 0 2.5 1 2.5 2.5v2.5c0 1.2.6 2 2 2.5-1.4.5-2 1.3-2 2.5V17c0 1.5-.5 2.5-2.5 2.5"/></svg>
+                        </button>
+                    </div>
+                    <div class="legends" aria-hidden="true">
+                        <span data-message="controls.copyKeys.legend"></span>
+                        <span data-message="controls.copySetup.legend"></span>
+                    </div>
+                </div>
+
+                <div class="control-group control-group--single">
+                    <div class="hints" aria-hidden="true"><kbd>S</kbd></div>
+                    <button type="button" class="round-button" id="button-open-settings" data-command="openSettings" data-message-label="controls.openSettings.label">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.4"/><circle cx="9" cy="16.5" r="2.4"/></svg>
+                    </button>
+                    <div class="legends legends--single" aria-hidden="true"><span>&nbsp;</span></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="keybed" id="keybed" role="img" data-message-label="keybed.label">
+        </div>
+    </section>
+</main>
+
+<dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet__form" id="settings-form" novalidate>
+        <header class="sheet__header">
+            <h2 id="settings-title" data-message="settings.title"></h2>
+            <button type="submit" class="sheet__close" data-message-label="settings.close">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
+            </button>
+        </header>
+        <div class="sheet__fields">
+            <div class="field field--rule">
+                <label for="setting-rule" data-message="settings.rule.label"></label>
+                <input id="setting-rule" name="rule" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-rule-note">
+                <p class="field__note" id="setting-rule-note"></p>
+            </div>
+            <div class="field field--intervals">
+                <label for="setting-intervals" data-message="settings.intervals.label"></label>
+                <input id="setting-intervals" name="intervals" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-intervals-note">
+                <p class="field__note" id="setting-intervals-note"></p>
+            </div>
+            <fieldset class="field field--mapping">
+                <legend data-message="settings.mapping.label"></legend>
+                <div class="field__pair">
+                    <label class="field__inline" for="setting-coefficient-column">
+                        <span data-message="settings.mapping.column"></span>
+                        <input id="setting-coefficient-column" name="coefficient-column" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
+                    </label>
+                    <label class="field__inline" for="setting-coefficient-row">
+                        <span data-message="settings.mapping.row"></span>
+                        <input id="setting-coefficient-row" name="coefficient-row" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
+                    </label>
+                </div>
+                <p class="field__note" id="setting-mapping-note"></p>
+            </fieldset>
+            <div class="field field--slider field--density">
+                <div class="field__heading">
+                    <label for="setting-density" data-message="settings.density.label"></label>
+                    <output class="field__value" id="setting-density-value" for="setting-density"></output>
+                </div>
+                <input id="setting-density" name="density" type="range" min="1" max="100" step="1" aria-describedby="setting-density-note">
+                <p class="field__note" id="setting-density-note" data-message="settings.density.note"></p>
+            </div>
+            <div class="field field--slider field--arpeggio">
+                <div class="field__heading">
+                    <label for="setting-arpeggio" data-message="settings.arpeggio.label"></label>
+                    <output class="field__value" id="setting-arpeggio-value" for="setting-arpeggio"></output>
+                </div>
+                <input id="setting-arpeggio" name="arpeggio" type="range" min="0" max="1" step="0.05" aria-describedby="setting-arpeggio-note">
+                <p class="field__note" id="setting-arpeggio-note" data-message="settings.arpeggio.note"></p>
+            </div>
+        </div>
+        <footer class="sheet__footer">
+            <button type="button" class="text-button" id="settings-reset" data-message="settings.reset"></button>
+            <button type="submit" class="solid-button" data-message="settings.done" autofocus></button>
+        </footer>
+    </form>
+</dialog>
+
+<dialog class="sheet" id="copy-dialog" aria-labelledby="copy-title">
+    <form method="dialog" class="sheet__form">
+        <header class="sheet__header">
+            <h2 id="copy-title" data-message="copy.dialog.title"></h2>
+        </header>
+        <p class="sheet__note" data-message="copy.dialog.note"></p>
+        <textarea class="sheet__text" id="copy-text" rows="7" readonly spellcheck="false"></textarea>
+        <footer class="sheet__footer sheet__footer--end">
+            <button type="submit" class="solid-button" data-message="copy.dialog.close"></button>
+        </footer>
+    </form>
+</dialog>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

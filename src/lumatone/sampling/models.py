@@ -1,0 +1,32 @@
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, FilePath
+from pydantic.alias_generators import to_camel
+
+
+class RenderArguments(BaseModel):
+    """Command-line choices of one rendering run."""
+
+    model_config = ConfigDict(frozen=True)
+
+    sound_font: FilePath
+    output_directory: Path
+
+
+class SampleEntry(BaseModel):
+    """One recorded note of the sample set."""
+
+    model_config = ConfigDict(frozen=True)
+
+    note: int
+    file: str
+
+
+class SampleManifest(BaseModel):
+    """Index of a rendered sample set. The web page reads it to find the recordings and the note each one holds."""
+
+    model_config = ConfigDict(frozen=True, alias_generator=to_camel, populate_by_name=True)
+
+    sound_font: str
+    sample_rate: int
+    samples: tuple[SampleEntry, ...]
