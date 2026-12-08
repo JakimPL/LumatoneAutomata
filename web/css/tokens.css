@@ -1,0 +1,61 @@
+:root {
+    /* Layout idea: a studio shot of the instrument from above. The chrome is engraved silver hardware; all color lives in the keys. */
+    color-scheme: light;
+
+    --stage-high: #dedfe1;
+    --stage-low: #b2b3b6;
+    --case-high: #b9bbbe;
+    --case-low: #999b9f;
+    --ink: #1d1e21;
+    --ink-soft: #3a3c41;
+    --control-high: #e6e7e9;
+    --control-low: #c3c5c8;
+    --display: #0e1013;
+    --display-ink: #dbeeff;
+    --display-dim: #7f8c99;
+    --lamp: #3f9bff;
+    --sheet: #ecedef;
+    --field: #fbfbfc;
+    --danger: #a3241c;
+
+    --keybed-floor: #131417;
+    --keybed-rim-light: #d6d7d9;
+    --keybed-rim-dark: #707276;
+    --keycap-high: #f7f8f9;
+    --keycap-low: #dadbde;
+    --keycap-wall: #8d8f94;
+    --keycap-label: rgba(18, 20, 24, 0.5);
+    --key-hover-ring: rgba(18, 20, 24, 0.82);
+
+    --font-legend: "Barlow Semi Condensed", "Arial Narrow", "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+    --font-readout: "B612 Mono", ui-monospace, "DejaVu Sans Mono", Menlo, monospace;
+
+    --stage-padding: 24px;
+    --case-padding: 18px;
+    --case-gap: 10px;
+    --case-radius: 24px;
+    --panel-gap: 16px;
+    --button-size: 46px;
+    --legend-size: 11px;
+    --readout-size: 15px;
+}
+
+@media (max-width: 900px), (max-height: 560px) {
+    :root {
+        --stage-padding: 8px;
+        --case-padding: 8px;
+        --case-gap: 4px;
+        --case-radius: 16px;
+        --panel-gap: 8px;
+        --button-size: 44px;
+        --legend-size: 10px;
+        --readout-size: 13px;
+    }
+}
+
+@media (max-width: 720px) and (orientation: landscape) {
+    :root {
+        --panel-gap: 6px;
+        --button-size: 40px;
+    }
+}

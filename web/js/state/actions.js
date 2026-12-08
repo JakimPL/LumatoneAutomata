@@ -1,0 +1,158 @@
+// @ts-check
+
+import { createRandomCells, stepCells } from "../automaton/grid.js";
+import { parseRule } from "../automaton/rules.js";
+import { arrangeChord, mergeUnisons } from "../music/chord.js";
+import { computeNoteValues } from "../music/layout.js";
+import { createDefaultSettings } from "./appState.js";
+
+/** @typedef {import("../audio/engine.js").AudioEngine} AudioEngine */
+/** @typedef {import("../config/loader.js").AppConfig} AppConfig */
+/** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
+/** @typedef {import("./appState.js").AppState} AppState */
+/** @typedef {import("./appState.js").Settings} Settings */
+/** @typedef {import("./store.js").Store<AppState>} AppStore */
+
+/**
+ * @typedef {Object} Actions
+ * @property {(leadSeconds: number) => void} stepAndPlay Advances one generation and plays it the given time from now.
+ * @property {() => void} stepSilently
+ * @property {() => void} stepBack
+ * @property {() => void} randomize
+ * @property {() => void} clear
+ * @property {() => void} toggleAutoplay
+ * @property {() => void} stopAutoplay
+ * @property {(change: number) => void} changeTempo
+ * @property {(index: number, lit: boolean) => void} paintCell
+ * @property {(index: number | null) => void} hoverCell
+ * @property {(changes: Partial<Settings>) => void} updateSettings
+ * @property {() => void} resetSettings
+ */
+
+const MINIMUM_TEMPO = 30;
+const MAXIMUM_TEMPO = 300;
+const SECONDS_PER_MINUTE = 60;
+
+/**
+ * Creates the operations a person can perform on the automaton.
+ * @param {Object} dependencies
+ * @param {AppStore} dependencies.store
+ * @param {KeyField} dependencies.keyField
+ * @param {AppConfig} dependencies.config
+ * @param {AudioEngine} dependencies.audioEngine
+ * @param {() => number} dependencies.randomSource
+ * @returns {Actions}
+ */
+export function createActions({ store, keyField, config, audioEngine, randomSource }) {
+    /**
+     * @param {AppState} state
+     * @returns {Pick<AppState, "cells" | "history" | "generation">} The state one generation later.
+     */
+    function computeNextGeneration(state) {
+        return {
+            cells: stepCells(state.cells, keyField.neighbors, parseRule(state.settings.rule)),
+            history: [...state.history, state.cells].slice(-config.historyLimit),
+            generation: state.generation + 1,
+        };
+    }
+
+    /**
+     * @param {Settings} settings
+     */
+    function applySettings(settings) {
+        store.setState({
+            settings,
+            noteValues: computeNoteValues(
+                keyField.cells,
+                settings.intervals,
+                settings.coefficients,
+                config.centerNote,
+            ),
+        });
+    }
+
+    return {
+        stepAndPlay(leadSeconds) {
+            const state = store.getState();
+            const nextGeneration = computeNextGeneration(state);
+            const beatSeconds = SECONDS_PER_MINUTE / state.settings.tempo;
+            const keys = arrangeChord(
+                nextGeneration.cells,
+                state.noteValues,
+                keyField.positionsX,
+                keyField.positionsY,
+                state.settings.arpeggio * beatSeconds,
+            );
+            const startsInSeconds = audioEngine.playChord(mergeUnisons(keys), leadSeconds);
+            store.setState({
+                ...nextGeneration,
+                chord: {
+                    cells: keys.map((key) => key.cell),
+                    delaysSeconds: keys.map((key) => key.delaySeconds),
+                    startsInSeconds,
+                },
+            });
+        },
+        stepSilently() {
+            store.setState(computeNextGeneration(store.getState()));
+        },
+        stepBack() {
+            const state = store.getState();
+            const previousCells = state.history.at(-1);
+            if (previousCells === undefined) {
+                return;
+            }
+            store.setState({
+                cells: previousCells,
+                history: state.history.slice(0, -1),
+                generation: state.generation - 1,
+            });
+        },
+        randomize() {
+            const state = store.getState();
+            store.setState({
+                cells: createRandomCells(keyField.cells.length, state.settings.randomDensity, randomSource),
+            });
+        },
+        clear() {
+            store.setState({
+                cells: new Uint8Array(keyField.cells.length),
+                history: [],
+                generation: 0,
+                autoplayActive: false,
+            });
+        },
+        toggleAutoplay() {
+            store.setState({ autoplayActive: !store.getState().autoplayActive });
+        },
+        stopAutoplay() {
+            store.setState({ autoplayActive: false });
+        },
+        changeTempo(change) {
+            const { settings } = store.getState();
+            const tempo = Math.max(MINIMUM_TEMPO, Math.min(MAXIMUM_TEMPO, settings.tempo + change));
+            store.setState({ settings: { ...settings, tempo } });
+        },
+        paintCell(index, lit) {
+            const state = store.getState();
+            const value = lit ? 1 : 0;
+            if (state.cells[index] === value) {
+                return;
+            }
+            const cells = state.cells.slice();
+            cells[index] = value;
+            store.setState({ cells });
+        },
+        hoverCell(index) {
+            if (store.getState().hoveredCell !== index) {
+                store.setState({ hoveredCell: index });
+            }
+        },
+        updateSettings(changes) {
+            applySettings({ ...store.getState().settings, ...changes });
+        },
+        resetSettings() {
+            applySettings({ ...createDefaultSettings(config), tempo: store.getState().settings.tempo });
+        },
+    };
+}
