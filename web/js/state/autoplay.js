@@ -9,8 +9,8 @@ const MILLISECONDS_PER_SECOND = 1000;
 const LOOKAHEAD_MILLISECONDS = 50;
 
 /**
- * Advances and plays one generation per beat while automatic playing is on,
- * and switches it off once every key is dark. Beats lie on an even time grid:
+ * Plays one generation per beat while automatic playing is on, starting with
+ * the keys on screen, and switches it off once every key is dark. Beats lie on an even time grid:
  * each one is prepared slightly ahead and handed to the sound output with the
  * exact time left until it is due, so a busy page leaves the rhythm steady.
  * @param {AppStore} store
@@ -25,7 +25,7 @@ export function startAutoplay(store, actions) {
     function playBeat() {
         const now = performance.now();
         nextBeatTime = Math.max(nextBeatTime, now);
-        actions.stepAndPlay((nextBeatTime - now) / MILLISECONDS_PER_SECOND);
+        actions.play((nextBeatTime - now) / MILLISECONDS_PER_SECOND);
         const state = store.getState();
         if (!state.cells.includes(1)) {
             actions.stopAutoplay();

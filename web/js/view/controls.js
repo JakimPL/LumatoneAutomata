@@ -14,7 +14,7 @@ const TEMPO_STEP = 5;
 
 /** @type {Readonly<Record<string, string>>} */
 const COMMAND_BY_KEY = {
-    " ": "stepAndPlay",
+    " ": "play",
     arrowright: "stepSilently",
     arrowleft: "stepBack",
     r: "randomize",
@@ -60,7 +60,7 @@ export function attachControls({
 
     /** @type {Readonly<Record<string, () => void>>} */
     const commands = {
-        stepAndPlay: () => actions.stepAndPlay(0),
+        play: () => actions.play(0),
         stepSilently: actions.stepSilently,
         stepBack: actions.stepBack,
         randomize: actions.randomize,

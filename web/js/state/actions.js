@@ -11,12 +11,15 @@ import { createDefaultSettings } from "./appState.js";
 /** @typedef {import("../config/loader.js").AppConfig} AppConfig */
 /** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
 /** @typedef {import("./appState.js").AppState} AppState */
+/** @typedef {import("./appState.js").PlayedChord} PlayedChord */
 /** @typedef {import("./appState.js").Settings} Settings */
 /** @typedef {import("./store.js").Store<AppState>} AppStore */
 
 /**
  * @typedef {Object} Actions
- * @property {(leadSeconds: number) => void} stepAndPlay Advances one generation and plays it the given time from now.
+ * @property {(leadSeconds: number) => void} play
+ *   Plays the lit keys the given time from now when they have not sounded yet; otherwise advances one generation
+ *   first and plays that one.
  * @property {() => void} stepSilently
  * @property {() => void} stepBack
  * @property {() => void} randomize
@@ -85,27 +88,41 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
         }
     }
 
+    /**
+     * @param {AppState} state
+     * @param {Uint8Array} cells
+     * @param {number} leadSeconds
+     * @returns {PlayedChord}
+     */
+    function playCells(state, cells, leadSeconds) {
+        const beatSeconds = SECONDS_PER_MINUTE / state.settings.tempo;
+        const keys = arrangeChord(
+            cells,
+            state.noteValues,
+            keyField.positionsX,
+            keyField.positionsY,
+            state.settings.arpeggio * beatSeconds,
+        );
+        return {
+            cells: keys.map((key) => key.cell),
+            delaysSeconds: keys.map((key) => key.delaySeconds),
+            startsInSeconds: audioEngine.playChord(mergeUnisons(keys), leadSeconds),
+            interrupts: true,
+        };
+    }
+
     return {
-        stepAndPlay(leadSeconds) {
+        play(leadSeconds) {
             const state = store.getState();
+            if (state.cells !== state.heardCells && state.cells.includes(1)) {
+                store.setState({ heardCells: state.cells, chord: playCells(state, state.cells, leadSeconds) });
+                return;
+            }
             const nextGeneration = computeNextGeneration(state);
-            const beatSeconds = SECONDS_PER_MINUTE / state.settings.tempo;
-            const keys = arrangeChord(
-                nextGeneration.cells,
-                state.noteValues,
-                keyField.positionsX,
-                keyField.positionsY,
-                state.settings.arpeggio * beatSeconds,
-            );
-            const startsInSeconds = audioEngine.playChord(mergeUnisons(keys), leadSeconds);
             store.setState({
                 ...nextGeneration,
-                chord: {
-                    cells: keys.map((key) => key.cell),
-                    delaysSeconds: keys.map((key) => key.delaySeconds),
-                    startsInSeconds,
-                    interrupts: true,
-                },
+                heardCells: nextGeneration.cells,
+                chord: playCells(state, nextGeneration.cells, leadSeconds),
             });
         },
         stepSilently() {
@@ -119,6 +136,7 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
             }
             store.setState({
                 cells: previousCells,
+                heardCells: null,
                 history: state.history.slice(0, -1),
                 generation: state.generation - 1,
             });

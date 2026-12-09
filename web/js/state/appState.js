@@ -34,6 +34,9 @@ import { computeNoteValues } from "../music/layout.js";
  * @property {Uint8Array} cells One entry per key, 1 for lit.
  * @property {Int16Array} noteValues MIDI note per key.
  * @property {Uint8Array[]} history Earlier generations, oldest first.
+ * @property {Uint8Array | null} heardCells The pattern that sounded most recently, while it is still on screen
+ *   or in the history; every change of the keys brings a new array, so identity tells whether the keys on
+ *   screen have sounded.
  * @property {number} generation
  * @property {boolean} autoplayActive
  * @property {number | null} hoveredCell
@@ -73,6 +76,7 @@ export function createInitialState(config, keyField, randomSource) {
                 : new Uint8Array(cellCount),
         noteValues: computeNoteValues(keyField.cells, settings.intervals, settings.coefficients, config.centerNote),
         history: [],
+        heardCells: null,
         generation: 0,
         autoplayActive: false,
         hoveredCell: null,
