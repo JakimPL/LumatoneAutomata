@@ -64,7 +64,7 @@ cd web
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000. Under Settings › MIDI output, press Find MIDI devices, choose a port and a channel, and decide whether the page plays its own sound as well. The choice is remembered. MIDI needs Chrome, Edge or Firefox; browsers cannot create virtual ports, so use loopMIDI on Windows or the IAC Driver on macOS to reach a DAW.
+Then open http://localhost:8000. Under Settings › MIDI output, press Find MIDI devices, choose a port and a channel, and decide whether the page plays its own sound as well. For a monophonic or duophonic synthesizer, tick One note at a time and set Arpeggio above 0: otherwise the synthesizer hears the whole chord held at once and keeps sounding only its lowest or last note. The choice is remembered. MIDI needs Chrome, Edge or Firefox; browsers cannot create virtual ports, so use loopMIDI on Windows or the IAC Driver on macOS to reach a DAW.
 
 ## Notebooks
 

@@ -4,7 +4,7 @@
 
 /**
  * The MIDI choices remembered between visits.
- * @typedef {Pick<MidiState, "portName" | "channel" | "builtInSound">} MidiPreferences
+ * @typedef {Pick<MidiState, "portName" | "channel" | "builtInSound" | "oneNoteAtATime">} MidiPreferences
  */
 
 const STORAGE_KEY = "lumatone-automata.midi";
@@ -24,6 +24,7 @@ export function loadMidiPreferences() {
             portName: typeof stored.portName === "string" ? stored.portName : null,
             channel: Number.isInteger(stored.channel) && stored.channel >= 0 && stored.channel < 16 ? stored.channel : 0,
             builtInSound: typeof stored.builtInSound === "boolean" ? stored.builtInSound : true,
+            oneNoteAtATime: stored.oneNoteAtATime === true,
         };
     } catch {
         return null;
@@ -39,7 +40,12 @@ export function saveMidiPreferences(midi) {
     try {
         window.localStorage.setItem(
             STORAGE_KEY,
-            JSON.stringify({ portName: midi.portName, channel: midi.channel, builtInSound: midi.builtInSound }),
+            JSON.stringify({
+                portName: midi.portName,
+                channel: midi.channel,
+                builtInSound: midi.builtInSound,
+                oneNoteAtATime: midi.oneNoteAtATime,
+            }),
         );
     } catch {
         // Storage can be blocked; the choices then last for this visit only.

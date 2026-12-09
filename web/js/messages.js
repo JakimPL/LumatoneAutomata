@@ -76,6 +76,7 @@ export const MESSAGES = Object.freeze({
     "settings.midi.portNone": "Off",
     "settings.midi.channel": "Channel",
     "settings.midi.builtIn": "Also play the built-in sound",
+    "settings.midi.oneNote": "One note at a time, for mono synths. Set Arpeggio above 0 so the notes follow each other.",
     "settings.midi.idle": "Send the notes to a synthesizer, a software instrument or a DAW.",
     "settings.midi.pending": "Waiting for the browser to allow MIDI access…",
     "settings.midi.unsupported": "This browser cannot send MIDI. Open the page in Chrome, Edge or Firefox.",
