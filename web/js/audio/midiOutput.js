@@ -24,6 +24,9 @@
  * @property {() => Promise<void>} connect Asks the browser for MIDI access and lists the output ports.
  * @property {(portId: string | null) => void} select Sends notes to the given port from now on, or to none.
  * @property {(channel: number) => void} setChannel Sends on the given channel, from 0 to 15.
+ * @property {(enabled: boolean) => void} setOneNoteAtATime
+ *   Ends every note as the next one starts, for monophonic and duophonic synthesizers, which would
+ *   otherwise keep sounding only the lowest or the last of the held notes.
  * @property {(strikes: Strike[], leadSeconds: number, velocity: number) => number}
  *   playChord Schedules a chord to start the given time from now and returns the seconds until it starts.
  *   Notes of the previous chord end in the order they were struck as the new chord unfolds.
@@ -56,6 +59,7 @@ export function createMidiOutput({ onPortsChange }) {
     /** @type {string | null} */
     let selectedId = null;
     let channel = 0;
+    let oneNoteAtATime = false;
     /** @type {{ note: number, onTime: number, delayMilliseconds: number }[]} */
     let held = [];
 
@@ -132,6 +136,12 @@ export function createMidiOutput({ onPortsChange }) {
             silence();
             channel = Math.max(0, Math.min(CHANNEL_COUNT - 1, Math.round(nextChannel)));
         },
+        setOneNoteAtATime(enabled) {
+            if (enabled !== oneNoteAtATime) {
+                silence();
+                oneNoteAtATime = enabled;
+            }
+        },
         playChord(strikes, leadSeconds, velocity) {
             const startsInSeconds = leadSeconds + SCHEDULING_DELAY_SECONDS;
             const port = currentPort();
@@ -140,6 +150,30 @@ export function createMidiOutput({ onPortsChange }) {
                 return startsInSeconds;
             }
             const chordTime = performance.now() + startsInSeconds * MILLISECONDS_PER_SECOND;
+            const level = Math.max(1, Math.min(HIGHEST_MIDI_VALUE, Math.round(velocity)));
+
+            if (oneNoteAtATime) {
+                held.forEach(({ note, onTime }) =>
+                    port.send([NOTE_OFF | channel, note, 0], Math.max(onTime, chordTime - RETRIGGER_GAP_MILLISECONDS)),
+                );
+                /** @type {{ note: number, onTime: number, delayMilliseconds: number } | null} */
+                let previous = null;
+                strikes.forEach(({ note, delaySeconds }) => {
+                    const delayMilliseconds = delaySeconds * MILLISECONDS_PER_SECOND;
+                    const onTime = chordTime + delayMilliseconds;
+                    if (previous !== null) {
+                        port.send(
+                            [NOTE_OFF | channel, previous.note, 0],
+                            Math.max(previous.onTime, onTime - RETRIGGER_GAP_MILLISECONDS),
+                        );
+                    }
+                    port.send([NOTE_ON | channel, note, level], onTime);
+                    previous = { note, onTime, delayMilliseconds };
+                });
+                held = previous === null ? [] : [previous];
+                return startsInSeconds;
+            }
+
             /** @type {Map<number, number>} */
             const nextOnTimes = new Map();
             strikes.forEach(({ note, delaySeconds }) => {
@@ -156,7 +190,6 @@ export function createMidiOutput({ onPortsChange }) {
                 port.send([NOTE_OFF | channel, note, 0], offTime);
             });
 
-            const level = Math.max(1, Math.min(HIGHEST_MIDI_VALUE, Math.round(velocity)));
             /** @type {Map<number, { note: number, onTime: number, delayMilliseconds: number }>} */
             const struck = new Map();
             strikes.forEach(({ note, delaySeconds }) => {

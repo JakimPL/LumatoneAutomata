@@ -68,6 +68,7 @@ async function start() {
         onPortsChange: (status, ports) => actions.receiveMidiPorts(status, ports),
     });
     midiOutput.setChannel(store.getState().midi.channel);
+    midiOutput.setOneNoteAtATime(store.getState().midi.oneNoteAtATime);
     const actions = createActions({ store, keyField, config, audioEngine, midiOutput, randomSource: Math.random });
 
     applyMessages(document);

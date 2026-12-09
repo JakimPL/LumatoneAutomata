@@ -87,6 +87,8 @@ export function attachSettingsPanel(store, actions) {
     const midiChannelSelect = requireElement("setting-midi-channel", HTMLSelectElement);
     const midiBuiltInRow = requireElement("setting-midi-built-in-row", HTMLElement);
     const midiBuiltInInput = requireElement("setting-midi-built-in", HTMLInputElement);
+    const midiOneNoteRow = requireElement("setting-midi-one-note-row", HTMLElement);
+    const midiOneNoteInput = requireElement("setting-midi-one-note", HTMLInputElement);
     const midiNote = requireElement("setting-midi-note", HTMLElement);
     const midiConnectButton = requireElement("setting-midi-connect", HTMLButtonElement);
 
@@ -169,6 +171,8 @@ export function attachSettingsPanel(store, actions) {
         const ready = midi.status === "ready";
         midiControls.hidden = !ready;
         midiBuiltInRow.hidden = !ready || midi.portId === null;
+        midiOneNoteRow.hidden = midiBuiltInRow.hidden;
+        midiOneNoteInput.checked = midi.oneNoteAtATime;
         midiConnectButton.hidden = ready || midi.status === "pending" || midi.status === "unsupported";
 
         const options = [
@@ -260,6 +264,7 @@ export function attachSettingsPanel(store, actions) {
     });
     midiChannelSelect.addEventListener("change", () => actions.setMidiChannel(Number(midiChannelSelect.value)));
     midiBuiltInInput.addEventListener("change", () => actions.setBuiltInSound(midiBuiltInInput.checked));
+    midiOneNoteInput.addEventListener("change", () => actions.setOneNoteAtATime(midiOneNoteInput.checked));
 
     resetButton.addEventListener("click", () => {
         actions.resetSettings();

@@ -39,6 +39,7 @@ import { saveMidiPreferences } from "./midiPreferences.js";
  * @property {(portId: string | null) => void} selectMidiPort
  * @property {(channel: number) => void} setMidiChannel
  * @property {(enabled: boolean) => void} setBuiltInSound
+ * @property {(enabled: boolean) => void} setOneNoteAtATime
  */
 
 const MINIMUM_TEMPO = 30;
@@ -107,7 +108,11 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
                 state.settings.arpeggio * beatSeconds,
             );
             const strikes = mergeUnisons(keys);
-            const midiStartsInSeconds = midiOutput.playChord(strikes, leadSeconds, chordVelocity(strikes.length));
+            const midiStartsInSeconds = midiOutput.playChord(
+                strikes,
+                leadSeconds,
+                chordVelocity(state.midi.oneNoteAtATime ? Math.min(1, strikes.length) : strikes.length),
+            );
             const builtInSound = state.midi.builtInSound || !midiOutput.isActive();
             const audioStartsInSeconds = audioEngine.playChord(builtInSound ? strikes : [], leadSeconds);
             const startsInSeconds = builtInSound ? audioStartsInSeconds : midiStartsInSeconds;
@@ -205,6 +210,10 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
         },
         setBuiltInSound(enabled) {
             updateMidi({ builtInSound: enabled });
+        },
+        setOneNoteAtATime(enabled) {
+            midiOutput.setOneNoteAtATime(enabled);
+            updateMidi({ oneNoteAtATime: enabled });
         },
     };
 }
