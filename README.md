@@ -1,49 +1,87 @@
-# Lumatone
+# Lumatone Automata
 
-Cellular automata on a hexagonal grid laid out like an isomorphic keyboard (such as the Lumatone). Each cell is a note, and each generation of the automaton plays as a chord.
+A web page that turns a picture of the Lumatone, a 280-key hexagonal keyboard, into a musical cellular automaton. Each key is a note. You light keys, and each generation of the automaton plays as a chord on a sampled piano. The page works on desktop and mobile, and it fits on one screen.
 
-## Requirements
+The page lives in the `web` folder. It is a set of static files: HTML, CSS, JavaScript modules, a configuration file and piano recordings. It needs no build step.
 
-- [uv](https://docs.astral.sh/uv/)
-- FluidSynth and the FluidR3 General MIDI sound font, installed at `/usr/share/sounds/sf2/FluidR3_GM.sf2`
-- A clipboard tool for copying patterns (`xclip` or `xsel` on Linux)
+## Running the page
 
-On Debian or Ubuntu:
+Any static web server works. With Python:
 
 ```bash
-sudo apt install fluidsynth fluid-soundfont-gm xclip
+python3 -m http.server 8000 --directory web
 ```
 
-## Installation
+Then open <http://localhost:8000>. Opening `index.html` straight from disk will not work, because browsers block loading modules and sound files that way.
+
+The page loads its typeface from Google Fonts. Without a connection it uses a similar system font.
+
+## Hosting
+
+Upload the contents of the `web` folder to any static host. On cPanel, for example, copy them into `public_html` or a subfolder of it with the File Manager. No Python or Node application is needed on the server.
+
+## Using the page
+
+| Input | Action |
+|---|---|
+| Drag across keys | Light keys and hear their notes |
+| Right mouse button drag | Turn keys off |
+| Touch and drag | The first key touched flips, and the rest of the stroke follows it |
+| Space | Play the lit keys; each further press advances one generation and plays it |
+| P | Start or stop automatic playing |
+| Right arrow | Advance one generation silently |
+| Left arrow | Go back one generation |
+| R | Light keys at random |
+| Backspace | Turn all keys off |
+| − and + | Slower and faster |
+| T | Type a tempo (or click the number under − and +) |
+| S | Go to the settings |
+| Enter | Copy the lit keys |
+| C | Copy the full setup as JSON |
+
+On wide and tall screens the settings sit next to the instrument. On phones they open from the settings button. They hold the rule, the scale, the note mapping, the share of keys Random lights, and the arpeggio.
+
+The rule decides which keys are lit after each step. A key looks at its six neighbors: a lit key stays lit when the number of lit neighbors is in the first list, and a dark key lights up when it is in the second. In the settings each case appears as a button with a small picture; you can also type the rule as text, such as `3,4;2`.
+
+## Configuration
+
+`web/config.json` sets the starting values: the key field (`lumatone`, or a `rhombus` with a chosen number of rows and columns), rule, scale steps, note mapping, center note, tempo, arpeggio, random fill, starting pattern, note labels and key colors. The page checks the file when it loads. When a value is invalid, the page stays on its loading message and the browser console names the value.
+
+## Development
+
+Requirements:
+
+- [Node.js](https://nodejs.org/) 22 or newer, for the tests and the type check
+- [uv](https://docs.astral.sh/uv/), for the sample generator
+
+Install the tools once:
 
 ```bash
+npm install
 uv sync
 ```
 
-## Usage
-
-Start the interactive grid:
+Checks:
 
 ```bash
-uv run lumatone
+npm test             # unit tests in tests/web
+npm run typecheck    # TypeScript checks the JavaScript in web/js
+uv run mypy src      # type check of the sample generator
 ```
 
-| Input             | Action                                        |
-|-------------------|-----------------------------------------------|
-| Left mouse drag   | Turn cells on                                 |
-| Right mouse drag  | Turn cells off                                |
-| Mouse wheel       | Zoom                                          |
-| Space             | Advance one generation and play the chord     |
-| Right arrow       | Advance one generation silently               |
-| Left arrow        | Go back one generation                        |
-| R                 | Fill the grid randomly                        |
-| Backspace         | Clear the grid                                |
-| Enter             | Copy the active cells to the clipboard        |
-| C                 | Copy the full setup as JSON to the clipboard  |
-| Escape            | Quit                                          |
+## Piano samples
 
-Open the notebooks, which turn a saved setup into a MIDI file:
+The recordings in `web/samples` come from the Acoustic Grand Piano of the Fluid (R3) General MIDI sound font. To render them again you need FluidSynth, ffmpeg and the sound font. On Debian or Ubuntu:
 
 ```bash
-uv run jupyter lab
+sudo apt install fluidsynth ffmpeg fluid-soundfont-gm
+uv run python -m lumatone.sampling --sound-font /usr/share/sounds/sf2/FluidR3_GM.sf2 --output-directory web/samples
 ```
+
+The command writes the MP3 files and the `manifest.json` index the page reads.
+
+## Credits
+
+Fluid (R3) is Copyright © 2000-2002, 2008 Frank Wen and is released under the MIT license. The full notice is in [web/samples/NOTICE.md](web/samples/NOTICE.md).
+
+Lumatone is a trademark of its owner. This project is an independent fan work and is not affiliated with it.

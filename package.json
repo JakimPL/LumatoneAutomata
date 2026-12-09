@@ -1,0 +1,12 @@
+{
+    "name": "lumatone-web",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "node --test \"tests/web/**/*.test.js\"",
+        "typecheck": "tsc --project tsconfig.json"
+    },
+    "devDependencies": {
+        "typescript": "^7.0.2"
+    }
+}
