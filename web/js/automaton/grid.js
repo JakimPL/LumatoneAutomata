@@ -35,6 +35,15 @@ export function stepCells(cells, neighbors, rule) {
 }
 
 /**
+ * @param {Uint8Array} cells One entry per key, 1 for lit.
+ * @param {Rule} rule
+ * @returns {boolean} Whether every key is dark and the rule keeps them so in every later generation.
+ */
+export function staysDark(cells, rule) {
+    return !cells.includes(1) && !rule.born.has(0);
+}
+
+/**
  * Lights a fixed share of the keys at random positions.
  * @param {number} cellCount
  * @param {number} density Share of keys to light, from 0 to 1.

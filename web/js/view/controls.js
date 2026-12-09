@@ -1,5 +1,7 @@
 // @ts-check
 
+import { staysDark } from "../automaton/grid.js";
+import { parseRule } from "../automaton/rules.js";
 import { formatMessage, getMessage } from "../messages.js";
 import { formatLitKeys, formatSetup } from "../setup/serialization.js";
 import { requireElement } from "./dom.js";
@@ -71,7 +73,7 @@ export function attachControls({
         focusTempo,
         toggleAutoplay() {
             const state = store.getState();
-            if (!state.autoplayActive && !state.cells.includes(1)) {
+            if (!state.autoplayActive && staysDark(state.cells, parseRule(state.settings.rule))) {
                 showToast(getMessage("toast.nothingLit"));
                 return;
             }
