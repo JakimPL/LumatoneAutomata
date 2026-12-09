@@ -7,6 +7,19 @@ import { computeNoteValues } from "../music/layout.js";
 /** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
 
 /** @typedef {"piano" | "synth"} SoundSource */
+/** @typedef {import("../audio/midiOutput.js").MidiPort} MidiPort */
+/** @typedef {import("../audio/midiOutput.js").MidiStatus} MidiStatus */
+
+/**
+ * Where the notes go besides the built-in sound.
+ * @typedef {Object} MidiState
+ * @property {MidiStatus} status
+ * @property {MidiPort[]} ports Output ports the browser offers.
+ * @property {string | null} portId Port the notes are sent to, or null for none.
+ * @property {string | null} portName Name of that port, used to find it again after a restart.
+ * @property {number} channel MIDI channel from 0 to 15.
+ * @property {boolean} builtInSound Whether the page plays the notes itself as well.
+ */
 
 /**
  * Values a person can change in the settings panel and with the tempo buttons.
@@ -38,6 +51,7 @@ import { computeNoteValues } from "../music/layout.js";
  * @property {number | null} hoveredCell
  * @property {PlayedChord | null} chord The chord played most recently.
  * @property {SoundSource} soundSource
+ * @property {MidiState} midi
  */
 
 /**
@@ -77,5 +91,13 @@ export function createInitialState(config, keyField, randomSource) {
         hoveredCell: null,
         chord: null,
         soundSource: "synth",
+        midi: {
+            status: "idle",
+            ports: [],
+            portId: null,
+            portName: null,
+            channel: 0,
+            builtInSound: true,
+        },
     };
 }

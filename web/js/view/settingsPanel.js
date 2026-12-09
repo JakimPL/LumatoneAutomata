@@ -15,6 +15,8 @@ const LARGEST_INTERVAL = 12;
 const LARGEST_COEFFICIENT = 12;
 const WHOLE_NUMBER_PATTERN = /^-?\d+$/;
 const ARPEGGIO_DECIMALS = 2;
+const MIDI_CHANNEL_COUNT = 16;
+const NO_PORT_VALUE = "";
 
 /**
  * @param {ReadonlySet<number>} counts
@@ -80,6 +82,19 @@ export function attachSettingsPanel(store, actions) {
     const arpeggioInput = requireElement("setting-arpeggio", HTMLInputElement);
     const arpeggioValue = requireElement("setting-arpeggio-value", HTMLOutputElement);
     const resetButton = requireElement("settings-reset", HTMLButtonElement);
+    const midiControls = requireElement("setting-midi-controls", HTMLElement);
+    const midiPortSelect = requireElement("setting-midi-port", HTMLSelectElement);
+    const midiChannelSelect = requireElement("setting-midi-channel", HTMLSelectElement);
+    const midiBuiltInRow = requireElement("setting-midi-built-in-row", HTMLElement);
+    const midiBuiltInInput = requireElement("setting-midi-built-in", HTMLInputElement);
+    const midiNote = requireElement("setting-midi-note", HTMLElement);
+    const midiConnectButton = requireElement("setting-midi-connect", HTMLButtonElement);
+
+    for (let channel = 0; channel < MIDI_CHANNEL_COUNT; channel += 1) {
+        midiChannelSelect.add(
+            new Option(formatMessage("settings.midi.channelValue", { channel: channel + 1 }), String(channel)),
+        );
+    }
 
     /**
      * @param {HTMLElement} note
@@ -129,6 +144,50 @@ export function attachSettingsPanel(store, actions) {
         });
     }
 
+    /**
+     * @param {AppState} state
+     * @returns {string}
+     */
+    function describeMidi(state) {
+        const { midi } = state;
+        if (midi.status !== "ready") {
+            return getMessage(/** @type {MessageKey} */ (`settings.midi.${midi.status}`));
+        }
+        if (midi.portId === null && midi.portName !== null) {
+            return formatMessage("settings.midi.missing", { name: midi.portName });
+        }
+        return getMessage(midi.ports.length === 0 ? "settings.midi.noPorts" : "settings.midi.ready");
+    }
+
+    /**
+     * Shows the MIDI choices; called whenever access or the connected ports change.
+     * @param {AppState} state
+     * @returns {void}
+     */
+    function showMidi(state) {
+        const { midi } = state;
+        const ready = midi.status === "ready";
+        midiControls.hidden = !ready;
+        midiBuiltInRow.hidden = !ready || midi.portId === null;
+        midiConnectButton.hidden = ready || midi.status === "pending" || midi.status === "unsupported";
+
+        const options = [
+            new Option(getMessage("settings.midi.portNone"), NO_PORT_VALUE),
+            ...midi.ports.map((port) => new Option(port.name, port.id)),
+        ];
+        midiPortSelect.replaceChildren(...options);
+        midiPortSelect.value = midi.portId ?? NO_PORT_VALUE;
+        midiChannelSelect.value = String(midi.channel);
+        midiBuiltInInput.checked = midi.builtInSound;
+        showNote(midiNote, describeMidi(state), midi.status !== "denied");
+    }
+
+    store.subscribe((state, previousState) => {
+        if (state.midi !== previousState.midi) {
+            showMidi(state);
+        }
+    });
+
     function fill() {
         const state = store.getState();
         ruleInput.value = state.settings.rule;
@@ -142,6 +201,7 @@ export function attachSettingsPanel(store, actions) {
         showDensity(state);
         arpeggioInput.value = String(state.settings.arpeggio);
         showArpeggio(state);
+        showMidi(state);
     }
 
     ruleInput.addEventListener("input", () => {
@@ -193,6 +253,13 @@ export function attachSettingsPanel(store, actions) {
         actions.updateSettings({ arpeggio: Number(arpeggioInput.value) });
         showArpeggio(store.getState());
     });
+
+    midiConnectButton.addEventListener("click", actions.connectMidi);
+    midiPortSelect.addEventListener("change", () => {
+        actions.selectMidiPort(midiPortSelect.value === NO_PORT_VALUE ? null : midiPortSelect.value);
+    });
+    midiChannelSelect.addEventListener("change", () => actions.setMidiChannel(Number(midiChannelSelect.value)));
+    midiBuiltInInput.addEventListener("change", () => actions.setBuiltInSound(midiBuiltInInput.checked));
 
     resetButton.addEventListener("click", () => {
         actions.resetSettings();

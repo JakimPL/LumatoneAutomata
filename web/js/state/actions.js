@@ -4,9 +4,15 @@ import { createRandomCells, stepCells } from "../automaton/grid.js";
 import { parseRule } from "../automaton/rules.js";
 import { arrangeChord, mergeUnisons } from "../music/chord.js";
 import { computeNoteValues } from "../music/layout.js";
+import { chordVelocity } from "../audio/engine.js";
 import { createDefaultSettings } from "./appState.js";
+import { saveMidiPreferences } from "./midiPreferences.js";
 
 /** @typedef {import("../audio/engine.js").AudioEngine} AudioEngine */
+/** @typedef {import("../audio/midiOutput.js").MidiOutput} MidiOutput */
+/** @typedef {import("../audio/midiOutput.js").MidiPort} MidiPort */
+/** @typedef {import("../audio/midiOutput.js").MidiStatus} MidiStatus */
+/** @typedef {import("./appState.js").MidiState} MidiState */
 /** @typedef {import("../config/loader.js").AppConfig} AppConfig */
 /** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
 /** @typedef {import("./appState.js").AppState} AppState */
@@ -27,6 +33,12 @@ import { createDefaultSettings } from "./appState.js";
  * @property {(index: number | null) => void} hoverCell
  * @property {(changes: Partial<Settings>) => void} updateSettings
  * @property {() => void} resetSettings
+ * @property {() => void} connectMidi Asks the browser for access to MIDI devices.
+ * @property {(status: MidiStatus, ports: MidiPort[]) => void} receiveMidiPorts
+ *   Takes in a change of MIDI access or of the connected ports.
+ * @property {(portId: string | null) => void} selectMidiPort
+ * @property {(channel: number) => void} setMidiChannel
+ * @property {(enabled: boolean) => void} setBuiltInSound
  */
 
 const MINIMUM_TEMPO = 30;
@@ -40,10 +52,11 @@ const SECONDS_PER_MINUTE = 60;
  * @param {KeyField} dependencies.keyField
  * @param {AppConfig} dependencies.config
  * @param {AudioEngine} dependencies.audioEngine
+ * @param {MidiOutput} dependencies.midiOutput
  * @param {() => number} dependencies.randomSource
  * @returns {Actions}
  */
-export function createActions({ store, keyField, config, audioEngine, randomSource }) {
+export function createActions({ store, keyField, config, audioEngine, midiOutput, randomSource }) {
     /**
      * @param {AppState} state
      * @returns {Pick<AppState, "cells" | "history" | "generation">} The state one generation later.
@@ -71,6 +84,16 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
         });
     }
 
+    /**
+     * @param {Partial<MidiState>} changes
+     * @returns {void}
+     */
+    function updateMidi(changes) {
+        const midi = { ...store.getState().midi, ...changes };
+        store.setState({ midi });
+        saveMidiPreferences(midi);
+    }
+
     return {
         stepAndPlay(leadSeconds) {
             const state = store.getState();
@@ -83,7 +106,11 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
                 keyField.positionsY,
                 state.settings.arpeggio * beatSeconds,
             );
-            const startsInSeconds = audioEngine.playChord(mergeUnisons(keys), leadSeconds);
+            const strikes = mergeUnisons(keys);
+            const midiStartsInSeconds = midiOutput.playChord(strikes, leadSeconds, chordVelocity(strikes.length));
+            const builtInSound = state.midi.builtInSound || !midiOutput.isActive();
+            const audioStartsInSeconds = audioEngine.playChord(builtInSound ? strikes : [], leadSeconds);
+            const startsInSeconds = builtInSound ? audioStartsInSeconds : midiStartsInSeconds;
             store.setState({
                 ...nextGeneration,
                 chord: {
@@ -115,6 +142,7 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
             });
         },
         clear() {
+            midiOutput.releaseAll(0);
             store.setState({
                 cells: new Uint8Array(keyField.cells.length),
                 history: [],
@@ -153,6 +181,30 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
         },
         resetSettings() {
             applySettings({ ...createDefaultSettings(config), tempo: store.getState().settings.tempo });
+        },
+        connectMidi() {
+            void midiOutput.connect();
+        },
+        receiveMidiPorts(status, ports) {
+            const { midi } = store.getState();
+            const match =
+                ports.find((port) => port.id === midi.portId) ?? ports.find((port) => port.name === midi.portName);
+            const portId = match === undefined ? null : match.id;
+            midiOutput.select(portId);
+            store.setState({ midi: { ...midi, status, ports, portId } });
+        },
+        selectMidiPort(portId) {
+            const port = store.getState().midi.ports.find((candidate) => candidate.id === portId);
+            const selectedId = port === undefined ? null : port.id;
+            midiOutput.select(selectedId);
+            updateMidi({ portId: selectedId, portName: port === undefined ? null : port.name });
+        },
+        setMidiChannel(channel) {
+            midiOutput.setChannel(channel);
+            updateMidi({ channel });
+        },
+        setBuiltInSound(enabled) {
+            updateMidi({ builtInSound: enabled });
         },
     };
 }
