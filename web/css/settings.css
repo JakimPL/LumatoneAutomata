@@ -1,96 +1,68 @@
-.sheet {
-    width: min(440px, calc(100% - 24px));
-    max-height: calc(100% - 24px);
-    padding: 0;
-    border: 0;
-    border-radius: 18px;
-    overflow: hidden;
-    background: var(--sheet);
+.settings {
+    /* The form arranges itself by its own width, so it works in the sheet and in the deck. */
+    --field-height: 44px;
+    --rule-button-height: 42px;
+    --rule-button-width: 42px;
+    --fader-cap-width: 20px;
+    container: settings / inline-size;
+    display: grid;
+    gap: 14px;
     color: var(--ink);
     font-family: var(--font-legend);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        0 0 0 1px rgba(0, 0, 0, 0.22),
-        0 28px 60px rgba(0, 0, 0, 0.45);
 }
 
-.sheet::backdrop {
-    background: rgba(24, 25, 28, 0.42);
-}
-
-.sheet__form {
-    display: grid;
+.sheet .settings {
+    --rule-button-height: 40px;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 14px;
+    gap: 12px;
     max-height: calc(100dvh - 24px);
     padding: 18px;
 }
 
-.sheet__header,
-.sheet__footer {
+.settings__header,
+.settings__footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
 
-.sheet__footer--end {
-    justify-content: flex-end;
-}
-
-.sheet__header h2 {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-}
-
-.sheet__close {
+.settings__fields {
     display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin: -8px -10px -8px 0;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--ink);
-    cursor: pointer;
-}
-
-.sheet__close:hover {
-    background: rgba(0, 0, 0, 0.07);
-}
-
-.sheet__fields {
-    display: grid;
+    grid-template-areas:
+        "rule"
+        "intervals"
+        "mapping"
+        "density"
+        "arpeggio";
     gap: 12px;
+    align-items: start;
+    min-width: 0;
+}
+
+.sheet .settings__fields {
+    gap: 10px;
     margin: -4px;
     padding: 4px;
     overflow-y: auto;
     overscroll-behavior: contain;
 }
 
-.sheet__note {
+.settings__help {
+    display: none;
+    flex: 1;
+    min-width: 0;
     margin: 0;
-    font-size: 15px;
-    line-height: 1.35;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     color: var(--ink-soft);
 }
 
-.sheet__text {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid rgba(0, 0, 0, 0.35);
-    border-radius: 9px;
-    resize: none;
-    background: var(--field);
-    color: var(--ink);
-    font-family: var(--font-readout);
-    font-size: 13px;
-    line-height: 1.35;
+.settings__help.is-invalid {
+    color: var(--danger);
 }
 
 .field {
@@ -102,6 +74,26 @@
     border: 0;
 }
 
+.field--rule {
+    grid-area: rule;
+}
+
+.field--intervals {
+    grid-area: intervals;
+}
+
+.field--mapping {
+    grid-area: mapping;
+}
+
+.field--density {
+    grid-area: density;
+}
+
+.field--arpeggio {
+    grid-area: arpeggio;
+}
+
 .field label:not(.field__inline),
 .field > legend {
     padding: 0;
@@ -109,6 +101,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .field > legend {
@@ -118,41 +111,94 @@
 .field input[type="text"],
 .field input[type="number"] {
     width: 100%;
-    height: 44px;
+    height: var(--field-height);
     padding: 0 11px;
     border: 1px solid rgba(0, 0, 0, 0.35);
     border-radius: 9px;
     background: var(--field);
     color: var(--ink);
-    font-family: var(--font-readout);
-    font-size: 16px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums lining-nums;
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .field input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
     width: 100%;
     height: 28px;
     margin: 0;
-    accent-color: var(--ink);
+    background: transparent;
+    cursor: pointer;
+}
+
+.field input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #0c0d0f, #2b2d31);
+    box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.8),
+        0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.field input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #0c0d0f, #2b2d31);
+    box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.8),
+        0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.field input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: var(--fader-cap-width);
+    height: 24px;
+    margin-top: -9px;
+    border-radius: 4px;
+    background:
+        linear-gradient(90deg, transparent calc(50% - 1px), rgba(29, 30, 33, 0.7) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(180deg, var(--control-high), var(--control-low));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+        0 0 0 1px rgba(0, 0, 0, 0.35),
+        0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.field input[type="range"]::-moz-range-thumb {
+    width: var(--fader-cap-width);
+    height: 24px;
+    border: 0;
+    border-radius: 4px;
+    background:
+        linear-gradient(90deg, transparent calc(50% - 1px), rgba(29, 30, 33, 0.7) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(180deg, var(--control-high), var(--control-low));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+        0 0 0 1px rgba(0, 0, 0, 0.35),
+        0 2px 3px rgba(0, 0, 0, 0.35);
 }
 
 .field__heading {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: 2px 12px;
 }
 
 .field__value {
     font-size: 14px;
     font-weight: 500;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums lining-nums;
     letter-spacing: 0.04em;
+    white-space: nowrap;
     color: var(--ink-soft);
-}
-
-.field--slider .field__note {
-    min-height: 0;
 }
 
 .field__pair {
@@ -165,11 +211,13 @@
     display: grid;
     gap: 4px;
     font-size: 14px;
+    white-space: nowrap;
     color: var(--ink-soft);
 }
 
 .field__note {
-    min-height: 2.6em;
+    width: 0;
+    min-width: 100%;
     margin: 0;
     font-size: 14px;
     line-height: 1.3;
@@ -184,149 +232,86 @@
     color: var(--danger);
 }
 
-.text-button,
-.solid-button {
-    height: 44px;
-    padding: 0 16px;
-    border-radius: 999px;
-    font-family: var(--font-legend);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-}
-
-.text-button {
-    margin-left: -16px;
-    border: 0;
-    background: transparent;
-    color: var(--ink);
-}
-
-.text-button:hover {
-    background: rgba(0, 0, 0, 0.07);
-}
-
-.solid-button {
-    border: 0;
-    background: var(--ink);
-    color: var(--sheet);
-}
-
-.solid-button:hover {
-    background: var(--ink-soft);
-}
-
-.sheet button:focus-visible,
-.sheet input:focus-visible,
-.sheet textarea:focus-visible {
+.settings button:focus-visible,
+.settings input:focus-visible {
     outline: 2px solid var(--lamp);
     outline-offset: 2px;
 }
 
-@media (min-height: 561px) and (max-height: 720px) {
-    .sheet__form {
-        gap: 10px;
-        padding: 14px 16px;
-    }
-
-    .sheet__fields {
-        gap: 8px;
-    }
-
-    .field input[type="text"],
-    .field input[type="number"] {
-        height: 40px;
-    }
-
-    .field__note {
-        min-height: 0;
-    }
-
-    .field--slider .field__note {
-        display: none;
+@container settings (min-width: 540px) {
+    .settings__fields {
+        grid-template-columns: minmax(250px, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "rule intervals mapping"
+            "rule density density"
+            "rule arpeggio arpeggio";
+        gap: 8px 20px;
     }
 }
 
-@media (max-height: 560px) {
-    .sheet {
-        width: min(700px, calc(100% - 16px));
-        max-height: calc(100% - 16px);
+@container settings (min-width: 800px) {
+    .settings__fields {
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "rule intervals mapping"
+            "rule density arpeggio";
     }
+}
 
-    .sheet__form {
+@container settings (min-width: 800px) and (max-width: 1179.98px) {
+    .field--density,
+    .field--arpeggio {
+        align-self: end;
+    }
+}
+
+@container settings (min-width: 1180px) {
+    .settings__fields {
+        grid-template-columns: auto minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
+        grid-template-areas:
+            "rule intervals mapping density"
+            "rule intervals mapping arpeggio";
+        gap: 8px 28px;
+    }
+}
+
+@media (max-height: 720px) {
+    .sheet .settings {
+        --field-height: 40px;
+        --rule-button-height: 38px;
         gap: 8px;
-        max-height: calc(100dvh - 16px);
         padding: 12px 16px;
     }
 
-    .sheet__fields {
-        grid-template-columns: 1fr 1fr;
-        grid-template-areas:
-            "rule intervals"
-            "mapping density"
-            "mapping arpeggio";
+    .sheet .settings__fields {
         gap: 6px 16px;
     }
 
-    .field--rule {
-        grid-area: rule;
-    }
-
-    .field--intervals {
-        grid-area: intervals;
-    }
-
-    .field--mapping {
-        grid-area: mapping;
-    }
-
-    .field--density {
-        grid-area: density;
-    }
-
-    .field--arpeggio {
-        grid-area: arpeggio;
-    }
-
-    .field--slider .field__note {
+    .sheet .field:not(.field--rule):not(.is-invalid) > .field__note {
         display: none;
     }
+}
 
-    .field input[type="text"],
-    .field input[type="number"] {
-        height: 40px;
+@media (max-height: 600px) {
+    .sheet .settings {
+        --field-height: 36px;
+        --rule-button-height: 36px;
+        max-height: calc(100dvh - 16px);
     }
 
-    .field__note {
+    .sheet .settings__header {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .sheet .field input[type="range"] {
+        height: 24px;
+    }
+
+    .sheet .field__note {
         font-size: 13px;
     }
-}
-
-.toast {
-    position: fixed;
-    left: 50%;
-    bottom: max(20px, env(safe-area-inset-bottom));
-    margin: 0;
-    padding: 10px 18px;
-    border-radius: 999px;
-    background: var(--display);
-    color: var(--display-ink);
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, 10px);
-    transition:
-        opacity 0.18s,
-        transform 0.18s;
-}
-
-.toast.is-visible {
-    opacity: 1;
-    transform: translate(-50%, 0);
 }

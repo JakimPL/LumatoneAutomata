@@ -28,16 +28,17 @@
     --key-hover-ring: rgba(18, 20, 24, 0.82);
 
     --font-legend: "Barlow Semi Condensed", "Arial Narrow", "Segoe UI Symbol", "DejaVu Sans", sans-serif;
-    --font-readout: "B612 Mono", ui-monospace, "DejaVu Sans Mono", Menlo, monospace;
 
     --stage-padding: 24px;
     --case-padding: 18px;
     --case-gap: 10px;
     --case-radius: 24px;
+    --rig-gap: 12px;
+    --deck-side-width: 340px;
     --panel-gap: 16px;
     --button-size: 46px;
     --legend-size: 11px;
-    --readout-size: 15px;
+    --readout-size: 17px;
 }
 
 @media (max-width: 900px), (max-height: 560px) {
@@ -46,10 +47,11 @@
         --case-padding: 8px;
         --case-gap: 4px;
         --case-radius: 16px;
+        --rig-gap: 6px;
         --panel-gap: 8px;
         --button-size: 44px;
         --legend-size: 10px;
-        --readout-size: 13px;
+        --readout-size: 15px;
     }
 }
 

@@ -1,0 +1,157 @@
+.deck {
+    justify-self: stretch;
+    min-width: 0;
+    padding: 10px 18px 8px;
+    border-radius: 18px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 60%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, rgba(0, 0, 0, 0.018) 1px 3px),
+        linear-gradient(180deg, var(--case-high), var(--case-low));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.16),
+        0 16px 22px -16px rgba(0, 0, 0, 0.5),
+        0 4px 8px rgba(0, 0, 0, 0.12);
+}
+
+.deck:empty {
+    display: none;
+}
+
+.rig[data-deck="beside"] .deck {
+    justify-self: auto;
+    width: var(--deck-side-width);
+}
+
+.deck .settings {
+    --field-height: 34px;
+    --rule-button-height: 40px;
+    --rule-button-width: 44px;
+    --fader-cap-width: 16px;
+    gap: 6px;
+}
+
+.deck .settings__header,
+.deck .field__note {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.deck .settings__done {
+    display: none;
+}
+
+.deck .settings__help {
+    display: block;
+}
+
+.deck .settings__help.is-invalid {
+    font-weight: 600;
+}
+
+.deck .settings__footer {
+    min-height: 26px;
+}
+
+.deck .settings__reset {
+    height: 26px;
+    margin: 0 -10px 0 0;
+    padding: 0 10px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+}
+
+.deck .field {
+    gap: 4px;
+}
+
+.deck .field label:not(.field__inline),
+.deck .field > legend,
+.deck .rule__caption,
+.deck .rule__label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.deck .field > legend {
+    margin-bottom: 4px;
+}
+
+.deck .field input[type="text"],
+.deck .field input[type="number"] {
+    padding: 0 9px;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.deck .field input[type="range"] {
+    height: 24px;
+}
+
+.deck .field__inline {
+    gap: 2px;
+    font-size: 12px;
+    color: var(--ink);
+}
+
+.deck .field__value {
+    font-size: 13px;
+    color: var(--ink);
+}
+
+@container settings (max-width: 539.98px) {
+    .deck .settings__footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+    }
+
+    .deck .settings__help {
+        flex: none;
+        height: calc(3 * 1.3em);
+        white-space: normal;
+    }
+
+    .deck .settings__reset {
+        align-self: flex-end;
+    }
+}
+
+@media (max-height: 720px) and (not (pointer: coarse)) {
+    .deck {
+        padding: 8px 18px 6px;
+    }
+
+    .deck .settings {
+        --rule-button-height: 36px;
+        gap: 4px;
+    }
+
+    .deck .settings__footer {
+        min-height: 22px;
+    }
+
+    .deck .settings__reset {
+        height: 22px;
+    }
+}
+
+@media (pointer: coarse) {
+    .deck .settings {
+        --field-height: 44px;
+        --rule-button-height: 44px;
+        --rule-button-width: 46px;
+        --fader-cap-width: 22px;
+    }
+
+    .deck .settings__reset {
+        height: 36px;
+    }
+}

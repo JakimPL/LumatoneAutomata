@@ -7,16 +7,20 @@
 <meta name="claude:search" content="Lumatone Automata is a playable picture of a 280-key hexagonal isomorphic keyboard that runs a cellular automaton. You light keys by dragging across them, then step through generations, each one played as a chord, or let it play by itself at a chosen tempo. The page looks like a silver hardware instrument seen from above, with glowing colored hex keys and a row of pill-shaped buttons. Also known as a hex grid game of life or generative music toy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/sheet.css">
 <link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/rule.css">
+<link rel="stylesheet" href="css/deck.css">
 </head>
 <body>
 <main class="stage" id="stage">
     <p class="boot-note">Lumatone Automata is loading. If this message stays, serve this folder with a local web server and open the page from there.</p>
 
+    <div class="rig" id="rig" data-settings="sheet">
     <section class="case" id="case" data-orientation="horizontal" data-message-label="case.label">
         <header class="panel" id="panel">
             <div class="panel__status">
@@ -127,7 +131,7 @@
                     </div>
                 </div>
 
-                <div class="control-group control-group--single">
+                <div class="control-group control-group--single control-group--settings">
                     <div class="hints" aria-hidden="true"><kbd>S</kbd></div>
                     <button type="button" class="round-button" id="button-open-settings" data-command="openSettings" data-message-label="controls.openSettings.label">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.4"/><circle cx="9" cy="16.5" r="2.4"/></svg>
@@ -140,20 +144,28 @@
         <div class="keybed" id="keybed" role="img" data-message-label="keybed.label">
         </div>
     </section>
+    <section class="deck" id="settings-deck" aria-labelledby="settings-title"></section>
+    </div>
 </main>
 
 <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
-    <form method="dialog" class="sheet__form" id="settings-form" novalidate>
-        <header class="sheet__header">
+    <form class="settings" id="settings-form" novalidate>
+        <header class="settings__header">
             <h2 id="settings-title" data-message="settings.title"></h2>
-            <button type="submit" class="sheet__close" data-message-label="settings.close">
+            <button type="button" class="sheet__close" id="settings-close" data-message-label="settings.close">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
             </button>
         </header>
-        <div class="sheet__fields">
-            <div class="field field--rule">
-                <label for="setting-rule" data-message="settings.rule.label"></label>
-                <input id="setting-rule" name="rule" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-rule-note">
+        <div class="settings__fields" id="settings-fields">
+            <div class="field field--rule" role="group" aria-labelledby="setting-rule-label">
+                <label class="rule__title" id="setting-rule-label" for="setting-rule" data-message="settings.rule.label"></label>
+                <input class="rule__code" id="setting-rule" name="rule" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-rule-note">
+                <span class="rule__caption" id="rule-caption" data-message="settings.rule.neighbors"></span>
+                <div class="rule__counts" id="rule-counts" aria-hidden="true"></div>
+                <span class="rule__label rule__label--survive" id="rule-label-survive" data-message="settings.rule.surviveRow"></span>
+                <div class="rule__row rule__row--survive pill" id="rule-row-survive" role="group" aria-labelledby="rule-label-survive rule-caption"></div>
+                <span class="rule__label rule__label--born" id="rule-label-born" data-message="settings.rule.bornRow"></span>
+                <div class="rule__row rule__row--born pill" id="rule-row-born" role="group" aria-labelledby="rule-label-born rule-caption"></div>
                 <p class="field__note" id="setting-rule-note"></p>
             </div>
             <div class="field field--intervals">
@@ -192,9 +204,10 @@
                 <p class="field__note" id="setting-arpeggio-note" data-message="settings.arpeggio.note"></p>
             </div>
         </div>
-        <footer class="sheet__footer">
-            <button type="button" class="text-button" id="settings-reset" data-message="settings.reset"></button>
-            <button type="submit" class="solid-button" data-message="settings.done" autofocus></button>
+        <footer class="settings__footer">
+            <p class="settings__help" id="settings-help" aria-hidden="true"></p>
+            <button type="button" class="text-button settings__reset" id="settings-reset" data-message="settings.reset"></button>
+            <button type="button" class="solid-button settings__done" id="settings-done" data-message="settings.done"></button>
         </footer>
     </form>
 </dialog>

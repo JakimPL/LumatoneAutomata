@@ -81,10 +81,11 @@
 
 .readout dd {
     margin: 0;
-    font-family: var(--font-readout);
     font-size: var(--readout-size);
+    font-weight: 500;
     line-height: 1;
-    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+    font-variant-numeric: tabular-nums lining-nums;
     white-space: nowrap;
     color: var(--display-ink);
     text-shadow: 0 0 9px rgba(110, 180, 255, 0.5);
@@ -238,6 +239,10 @@
     box-shadow:
         0 0 6px var(--lamp),
         0 0 1px #ffffff;
+}
+
+.rig[data-settings="docked"] .control-group--settings {
+    display: none;
 }
 
 .case[data-orientation="vertical"] .panel {

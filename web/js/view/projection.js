@@ -17,6 +17,7 @@
  */
 
 const KEYBED_MARGIN = 0.82;
+const ROUNDING_SLACK = 1e-6;
 const TOUCH_REACH = 0.62;
 
 /**
@@ -72,8 +73,9 @@ export function projectKeyField(keyField, orientation, spacing) {
     return {
         orientation,
         spacing,
-        width: Math.ceil(size.width * spacing),
-        height: Math.ceil(size.height * spacing),
+        // A spacing fitted to whole pixels multiplies back to a hair above them.
+        width: Math.ceil(size.width * spacing - ROUNDING_SLACK),
+        height: Math.ceil(size.height * spacing - ROUNDING_SLACK),
         centersX,
         centersY,
         hexagonRotation: keyField.hexagonRotation + (orientation === "vertical" ? Math.PI / 2 : 0),

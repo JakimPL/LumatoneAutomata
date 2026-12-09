@@ -7,7 +7,11 @@
  * @property {ReadonlySet<number>} born
  */
 
-const MAXIMUM_NEIGHBOR_COUNT = 6;
+/** @typedef {"survive" | "born"} RulePart */
+
+export const MAXIMUM_NEIGHBOR_COUNT = 6;
+/** @type {readonly RulePart[]} */
+export const RULE_PARTS = ["survive", "born"];
 const SINGLE_COUNT_PATTERN = /^\d+$/;
 const COUNT_RANGE_PATTERN = /^(\d+)-(\d+)$/;
 
@@ -49,6 +53,32 @@ export function parseRule(text) {
         throw new RuleSyntaxError("A rule has two lists of counts separated by a semicolon.");
     }
     return { survive: parseCounts(parts[0]), born: parseCounts(parts[1]) };
+}
+
+/**
+ * Writes a rule as "survive;born" with every count listed, for example "3,4;2".
+ * @param {Rule} rule
+ * @returns {string}
+ */
+export function formatRule(rule) {
+    return [rule.survive, rule.born]
+        .map((counts) => [...counts].sort((first, second) => first - second).join(","))
+        .join(";");
+}
+
+/**
+ * Returns the rule with one neighbor count switched in one of its two parts.
+ * @param {Rule} rule
+ * @param {RulePart} part
+ * @param {number} count
+ * @returns {Rule}
+ */
+export function toggleRuleCount(rule, part, count) {
+    const counts = new Set(rule[part]);
+    if (!counts.delete(count)) {
+        counts.add(count);
+    }
+    return { ...rule, [part]: counts };
 }
 
 /**

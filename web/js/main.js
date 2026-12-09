@@ -15,7 +15,8 @@ import { applyMessages, requireElement } from "./view/dom.js";
 import { createKeybedRenderer } from "./view/keybedRenderer.js";
 import { attachPointerPainting } from "./view/pointerPainting.js";
 import { attachReadout } from "./view/readout.js";
-import { attachSettingsPanel } from "./view/settingsPanel.js";
+import { createSettingsHost } from "./view/settings/host.js";
+import { attachSettingsPanel } from "./view/settings/panel.js";
 import { createToast } from "./view/toast.js";
 
 /** @typedef {import("./audio/engine.js").AudioEngine} AudioEngine */
@@ -89,6 +90,9 @@ async function start() {
     });
 
     const showToast = createToast(requireElement("toast", HTMLElement));
+    const rig = requireElement("rig", HTMLElement);
+    const settingsHost = createSettingsHost({ rig, onSheetClosed: () => updateLayout() });
+    attachSettingsPanel({ store, actions, keyField });
     attachReadout(store);
     attachControls({
         store,
@@ -97,7 +101,7 @@ async function start() {
         keyFieldDefinition,
         copy: createCopier(showToast),
         showToast,
-        openSettings: attachSettingsPanel(store, actions),
+        openSettings: settingsHost.open,
     });
     startAutoplay(store, actions);
 
@@ -106,9 +110,11 @@ async function start() {
 
     const updateLayout = attachCaseLayout({
         stage: requireElement("stage", HTMLElement),
+        rig,
         caseElement: requireElement("case", HTMLElement),
         keybed,
         keyField,
+        settingsHost,
         onProjection(nextProjection) {
             projection = nextProjection;
             renderer.setProjection(nextProjection);

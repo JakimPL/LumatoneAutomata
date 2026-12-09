@@ -5,6 +5,20 @@ import { applyRule } from "./rules.js";
 /** @typedef {import("./rules.js").Rule} Rule */
 
 /**
+ * @param {Uint8Array} cells One entry per key, 1 for lit.
+ * @param {number[][]} neighbors Indexes of the adjacent keys of every key.
+ * @param {number} index
+ * @returns {number} How many keys next to the given key are lit.
+ */
+export function countLitNeighbors(cells, neighbors, index) {
+    let litNeighborCount = 0;
+    for (const neighbor of neighbors[index]) {
+        litNeighborCount += cells[neighbor];
+    }
+    return litNeighborCount;
+}
+
+/**
  * Computes the next generation.
  * @param {Uint8Array} cells One entry per key, 1 for lit.
  * @param {number[][]} neighbors Indexes of the adjacent keys of every key.
@@ -14,10 +28,7 @@ import { applyRule } from "./rules.js";
 export function stepCells(cells, neighbors, rule) {
     const nextCells = new Uint8Array(cells.length);
     for (let index = 0; index < cells.length; index += 1) {
-        let litNeighborCount = 0;
-        for (const neighbor of neighbors[index]) {
-            litNeighborCount += cells[neighbor];
-        }
+        const litNeighborCount = countLitNeighbors(cells, neighbors, index);
         nextCells[index] = applyRule(rule, cells[index] === 1, litNeighborCount) ? 1 : 0;
     }
     return nextCells;

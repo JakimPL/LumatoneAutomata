@@ -51,6 +51,22 @@ body[data-ready] .boot-note {
     display: none;
 }
 
+.rig {
+    display: grid;
+    gap: var(--rig-gap);
+    justify-items: center;
+}
+
+.rig[data-deck="beside"] {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    align-items: start;
+}
+
+body:not([data-ready]) .rig {
+    visibility: hidden;
+}
+
 .case {
     display: grid;
     gap: var(--case-gap);
@@ -66,10 +82,6 @@ body[data-ready] .boot-note {
         inset 0 0 0 1px rgba(0, 0, 0, 0.16),
         0 34px 44px -22px rgba(0, 0, 0, 0.5),
         0 8px 14px rgba(0, 0, 0, 0.16);
-}
-
-body:not([data-ready]) .case {
-    visibility: hidden;
 }
 
 .case[data-orientation="horizontal"] {
