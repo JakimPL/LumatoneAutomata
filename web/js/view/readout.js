@@ -1,6 +1,6 @@
 // @ts-check
 
-import { formatMessage, getMessage } from "../messages.js";
+import { getMessage } from "../messages.js";
 import { getNoteName, isPlayableNote } from "../music/noteNames.js";
 import { requireElement, showText } from "./dom.js";
 
@@ -11,8 +11,8 @@ const GENERATION_DIGITS = 4;
 const LIT_DIGITS = 3;
 
 /**
- * Keeps the panel display and the tempo legend in step with the state:
- * generation, number of lit keys, note under the pointer, sound source, tempo.
+ * Keeps the panel display in step with the state: generation, number of lit
+ * keys, note under the pointer and sound source.
  * @param {AppStore} store
  * @returns {void}
  */
@@ -21,7 +21,6 @@ export function attachReadout(store) {
     const lit = requireElement("readout-lit", HTMLElement);
     const key = requireElement("readout-key", HTMLElement);
     const sound = requireElement("readout-sound", HTMLElement);
-    const tempo = requireElement("legend-tempo", HTMLElement);
 
     /**
      * @param {AppState} state
@@ -37,7 +36,6 @@ export function attachReadout(store) {
             hoveredNote !== null && isPlayableNote(hoveredNote) ? getNoteName(hoveredNote) : getMessage("readout.empty"),
         );
         showText(sound, getMessage(state.soundSource === "piano" ? "readout.sound.piano" : "readout.sound.synth"));
-        showText(tempo, formatMessage("controls.tempo.legend", { tempo: state.settings.tempo }));
     }
 
     store.subscribe(show);

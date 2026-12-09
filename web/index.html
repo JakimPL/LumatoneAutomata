@@ -95,7 +95,11 @@
                         </button>
                     </div>
                     <div class="legends legends--single">
-                        <span id="legend-tempo" aria-live="polite"></span>
+                        <label class="tempo" for="tempo-entry">
+                            <input class="tempo__entry" id="tempo-entry" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="done" data-message-label="controls.tempo.label">
+                            <span class="tempo__unit" data-message="controls.tempo.unit"></span>
+                        </label>
+                        <span class="visually-hidden" id="tempo-announcement" aria-live="polite"></span>
                     </div>
                 </div>
 

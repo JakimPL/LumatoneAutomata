@@ -1,5 +1,7 @@
 // @ts-check
 
+import { releaseFocusOutside } from "../focusOutside.js";
+
 const POINTER_CONTROL_SELECTOR = 'button, input[type="range"]';
 const RELEASE_KEYS = new Set(["Enter", "Escape"]);
 
@@ -59,15 +61,5 @@ export function attachFocusRelease(form) {
         }
     });
 
-    window.addEventListener(
-        "pointerdown",
-        (event) => {
-            const active = document.activeElement;
-            const outside = !(event.target instanceof Node && form.contains(event.target));
-            if (outside && active instanceof HTMLElement && form.contains(active)) {
-                active.blur();
-            }
-        },
-        { capture: true },
-    );
+    releaseFocusOutside(form);
 }

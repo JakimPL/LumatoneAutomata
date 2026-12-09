@@ -23,6 +23,7 @@ import { createDefaultSettings } from "./appState.js";
  * @property {() => void} toggleAutoplay
  * @property {() => void} stopAutoplay
  * @property {(change: number) => void} changeTempo
+ * @property {(tempo: number) => void} setTempo Adopts a tempo, kept within the playable range.
  * @property {(index: number, lit: boolean) => void} paintCell
  * @property {(index: number | null) => void} hoverCell
  * @property {(changes: Partial<Settings>) => void} updateSettings
@@ -69,6 +70,18 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
                 config.centerNote,
             ),
         });
+    }
+
+    /**
+     * @param {number} requestedTempo
+     * @returns {void}
+     */
+    function setTempo(requestedTempo) {
+        const { settings } = store.getState();
+        const tempo = Math.max(MINIMUM_TEMPO, Math.min(MAXIMUM_TEMPO, Math.round(requestedTempo)));
+        if (tempo !== settings.tempo) {
+            store.setState({ settings: { ...settings, tempo } });
+        }
     }
 
     return {
@@ -129,10 +142,9 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
             store.setState({ autoplayActive: false });
         },
         changeTempo(change) {
-            const { settings } = store.getState();
-            const tempo = Math.max(MINIMUM_TEMPO, Math.min(MAXIMUM_TEMPO, settings.tempo + change));
-            store.setState({ settings: { ...settings, tempo } });
+            setTempo(store.getState().settings.tempo + change);
         },
+        setTempo,
         paintCell(index, lit) {
             const state = store.getState();
             const value = lit ? 1 : 0;

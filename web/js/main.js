@@ -17,6 +17,7 @@ import { attachPointerPainting } from "./view/pointerPainting.js";
 import { attachReadout } from "./view/readout.js";
 import { createSettingsHost } from "./view/settings/host.js";
 import { attachSettingsPanel } from "./view/settings/panel.js";
+import { attachTempoEntry } from "./view/tempoEntry.js";
 import { createToast } from "./view/toast.js";
 
 /** @typedef {import("./audio/engine.js").AudioEngine} AudioEngine */
@@ -94,6 +95,7 @@ async function start() {
     const settingsHost = createSettingsHost({ rig, onSheetClosed: () => updateLayout() });
     attachSettingsPanel({ store, actions, keyField });
     attachReadout(store);
+    const tempoEntry = attachTempoEntry(store, actions);
     attachControls({
         store,
         actions,
@@ -102,6 +104,7 @@ async function start() {
         copy: createCopier(showToast),
         showToast,
         openSettings: settingsHost.open,
+        focusTempo: tempoEntry.focus,
     });
     startAutoplay(store, actions);
 

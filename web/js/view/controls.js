@@ -26,6 +26,7 @@ const COMMAND_BY_KEY = {
     "+": "faster",
     "=": "faster",
     s: "openSettings",
+    t: "focusTempo",
 };
 
 const REPEATABLE_COMMANDS = new Set(["slower", "faster"]);
@@ -40,9 +41,19 @@ const REPEATABLE_COMMANDS = new Set(["slower", "faster"]);
  * @param {(text: string, confirmation: string) => Promise<void>} dependencies.copy
  * @param {(text: string) => void} dependencies.showToast
  * @param {() => void} dependencies.openSettings
+ * @param {() => void} dependencies.focusTempo
  * @returns {void}
  */
-export function attachControls({ store, actions, keyField, keyFieldDefinition, copy, showToast, openSettings }) {
+export function attachControls({
+    store,
+    actions,
+    keyField,
+    keyFieldDefinition,
+    copy,
+    showToast,
+    openSettings,
+    focusTempo,
+}) {
     const controls = requireElement("controls", HTMLElement);
     const backButton = requireElement("button-step-back", HTMLButtonElement);
     const autoplayButton = requireElement("button-toggle-autoplay", HTMLButtonElement);
@@ -57,6 +68,7 @@ export function attachControls({ store, actions, keyField, keyFieldDefinition, c
         slower: () => actions.changeTempo(-TEMPO_STEP),
         faster: () => actions.changeTempo(TEMPO_STEP),
         openSettings,
+        focusTempo,
         toggleAutoplay() {
             const state = store.getState();
             if (!state.autoplayActive && !state.cells.includes(1)) {
