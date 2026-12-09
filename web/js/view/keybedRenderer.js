@@ -13,6 +13,7 @@ import { createLightPicture } from "./lightPicture.js";
 
 /** @typedef {import("../config/loader.js").NoteLabelMode} NoteLabelMode */
 /** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
+/** @typedef {import("../state/appState.js").PlayedChord} PlayedChord */
 /** @typedef {import("./keybedScene.js").KeybedScene} KeybedScene */
 /** @typedef {import("./projection.js").Projection} Projection */
 
@@ -20,8 +21,8 @@ import { createLightPicture } from "./lightPicture.js";
  * @typedef {Object} KeybedRenderer
  * @property {(projection: Projection) => void} setProjection Adopts a new key size and placement.
  * @property {(cells: Uint8Array, noteValues: Int16Array, hoveredCell: number | null) => void} show
- * @property {(cells: number[], delaysSeconds: number[], startsInSeconds: number) => void} flashKeys
- *   Makes each listed key burst white once its delay has passed, counted from the start of the chord.
+ * @property {(chord: PlayedChord) => void} flashKeys
+ *   Makes each key of the chord burst white once its delay has passed, counted from the start of the chord.
  */
 
 const FADE_MILLISECONDS = 120;

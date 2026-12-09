@@ -4,6 +4,7 @@ import { createRandomCells, stepCells } from "../automaton/grid.js";
 import { parseRule } from "../automaton/rules.js";
 import { arrangeChord, mergeUnisons } from "../music/chord.js";
 import { computeNoteValues } from "../music/layout.js";
+import { isPlayableNote } from "../music/noteNames.js";
 import { createDefaultSettings } from "./appState.js";
 
 /** @typedef {import("../audio/engine.js").AudioEngine} AudioEngine */
@@ -24,7 +25,7 @@ import { createDefaultSettings } from "./appState.js";
  * @property {() => void} stopAutoplay
  * @property {(change: number) => void} changeTempo
  * @property {(tempo: number) => void} setTempo Adopts a tempo, kept within the playable range.
- * @property {(index: number, lit: boolean) => void} paintCell
+ * @property {(index: number, lit: boolean) => void} paintCell Lights or darkens a key; a key that lights up sounds its note.
  * @property {(index: number | null) => void} hoverCell
  * @property {(changes: Partial<Settings>) => void} updateSettings
  * @property {() => void} resetSettings
@@ -103,6 +104,7 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
                     cells: keys.map((key) => key.cell),
                     delaysSeconds: keys.map((key) => key.delaySeconds),
                     startsInSeconds,
+                    interrupts: true,
                 },
             });
         },
@@ -153,7 +155,16 @@ export function createActions({ store, keyField, config, audioEngine, randomSour
             }
             const cells = state.cells.slice();
             cells[index] = value;
-            store.setState({ cells });
+            const note = state.noteValues[index];
+            if (!lit || !isPlayableNote(note)) {
+                store.setState({ cells });
+                return;
+            }
+            const startsInSeconds = audioEngine.playNote(note);
+            store.setState({
+                cells,
+                chord: { cells: [index], delaysSeconds: [0], startsInSeconds, interrupts: false },
+            });
         },
         hoverCell(index) {
             if (store.getState().hoveredCell !== index) {

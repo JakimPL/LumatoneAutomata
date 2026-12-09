@@ -2,7 +2,7 @@
 
 export const MESSAGES = Object.freeze({
     "case.label": "Lumatone keyboard running a cellular automaton",
-    "keybed.label": "Keyboard. Drag across keys to light them. Drag with the right mouse button to turn them off.",
+    "keybed.label": "Keyboard. Drag across keys to light them and hear their notes. Drag with the right mouse button to turn them off.",
     "panel.title": "Lumatone Automata",
 
     "readout.generation": "Gen",

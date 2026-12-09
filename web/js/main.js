@@ -78,7 +78,7 @@ async function start() {
     store.subscribe((state, previousState) => {
         renderer.show(state.cells, state.noteValues, state.hoveredCell);
         if (state.chord !== null && state.chord !== previousState.chord) {
-            renderer.flashKeys(state.chord.cells, state.chord.delaysSeconds, state.chord.startsInSeconds);
+            renderer.flashKeys(state.chord);
         }
     });
 

@@ -25,6 +25,7 @@ import { computeNoteValues } from "../music/layout.js";
  * @property {number[]} cells Keys that sound, in playing order.
  * @property {number[]} delaysSeconds Time from the start of the chord to each key's note.
  * @property {number} startsInSeconds Time from the moment of scheduling until the start of the chord is heard.
+ * @property {boolean} interrupts Whether the chord takes over from earlier chords whose notes are still due.
  */
 
 /**

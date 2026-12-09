@@ -1,13 +1,14 @@
 // @ts-check
 
+/** @typedef {import("../state/appState.js").PlayedChord} PlayedChord */
 /** @typedef {import("./keybedScene.js").KeybedScene} KeybedScene */
 
 /**
  * @typedef {Object} FlashLayer
  * @property {(scene: KeybedScene) => void} setScene Adopts a new key size and placement.
- * @property {(cells: number[], delaysSeconds: number[], startsInSeconds: number) => void} schedule
- *   Makes each listed key burst white once its delay has passed, counted from the start of the chord. Bursts of
- *   earlier chords that are due after that start are dropped.
+ * @property {(chord: PlayedChord) => void} schedule
+ *   Makes each key of the chord burst white once its delay has passed, counted from the start of the chord. A chord
+ *   that takes over drops the bursts of earlier chords that are due after its start.
  */
 
 const FLASH_MILLISECONDS = 450;
@@ -46,14 +47,14 @@ export function createFlashLayer(container, cellCount) {
                 mark.style.transform = `translate(${centersX[index] - size / 2}px, ${centersY[index] - size / 2}px)`;
             });
         },
-        schedule(cells, delaysSeconds, startsInSeconds) {
+        schedule({ cells, delaysSeconds, startsInSeconds, interrupts }) {
             if (reducedMotion.matches) {
                 return;
             }
             const now = performance.now();
             const chordStart = now + startsInSeconds * MILLISECONDS_PER_SECOND;
             bursts.forEach((burst, index) => {
-                if (burst !== null && burstStarts[index] >= chordStart) {
+                if (interrupts && burst !== null && burstStarts[index] >= chordStart) {
                     burst.cancel();
                     bursts[index] = null;
                 }

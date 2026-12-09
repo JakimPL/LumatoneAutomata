@@ -22,6 +22,9 @@ import { startSynthVoice } from "./synth.js";
  *   Schedules a chord to start the given time from now and returns the seconds until its start reaches the
  *   listener. Notes of the previous chord fade out in the order they were struck as the new chord unfolds, and
  *   those still waiting to sound are dropped.
+ * @property {(note: number) => number} playNote
+ *   Sounds one note at once at a fixed loudness and lets it fade after a short hold, leaving the notes of chords
+ *   untouched. Returns the seconds until the note reaches the listener.
  * @property {(samples: PianoSamples) => void} usePiano Plays piano recordings from now on.
  */
 
@@ -30,6 +33,8 @@ const VELOCITY_SCALE = 200;
 const HIGHEST_CHORD_VELOCITY = 100;
 const HIGHEST_MIDI_VELOCITY = 127;
 const SCHEDULING_DELAY_SECONDS = 0.01;
+const SINGLE_NOTE_VELOCITY = 70;
+const SINGLE_NOTE_HOLD_SECONDS = 0.6;
 
 /**
  * Softens every note as chords grow, so loudness stays even.
@@ -41,6 +46,22 @@ export function chordVelocity(noteCount) {
         return 0;
     }
     return Math.max(1, Math.min(HIGHEST_CHORD_VELOCITY, Math.round(VELOCITY_SCALE / Math.sqrt(noteCount))));
+}
+
+/**
+ * @param {AudioContext} context
+ * @returns {number} Seconds between the scheduled time of a sound and the moment it reaches the listener.
+ */
+function measureOutputDelay(context) {
+    return SCHEDULING_DELAY_SECONDS + (context.outputLatency || context.baseLatency || 0);
+}
+
+/**
+ * @param {number} velocity MIDI velocity.
+ * @returns {number} Peak gain of a note struck with that velocity.
+ */
+function velocityToLevel(velocity) {
+    return (velocity / HIGHEST_MIDI_VELOCITY) ** 2;
 }
 
 /**
@@ -98,13 +119,19 @@ export function createAudioEngine() {
             ringing.forEach(({ voice, delaySeconds }) => {
                 voice.release(voice.startTime >= chordTime ? chordTime : chordTime + delaySeconds);
             });
-            const level = (chordVelocity(strikes.length) / HIGHEST_MIDI_VELOCITY) ** 2;
+            const level = velocityToLevel(chordVelocity(strikes.length));
             ringing = strikes.map(({ note, delaySeconds }) => ({
                 voice: startVoice(context, destination, note, level, chordTime + delaySeconds),
                 delaySeconds,
             }));
-            const outputLatency = context.outputLatency || context.baseLatency || 0;
-            return leadSeconds + SCHEDULING_DELAY_SECONDS + outputLatency;
+            return leadSeconds + measureOutputDelay(context);
+        },
+        playNote(note) {
+            const { context, destination, clock } = openOutput();
+            const startTime = clock.toAudioTime(SCHEDULING_DELAY_SECONDS);
+            const voice = startVoice(context, destination, note, velocityToLevel(SINGLE_NOTE_VELOCITY), startTime);
+            voice.release(startTime + SINGLE_NOTE_HOLD_SECONDS);
+            return measureOutputDelay(context);
         },
         usePiano(samples) {
             piano = samples;
