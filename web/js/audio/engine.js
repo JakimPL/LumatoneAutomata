@@ -1,6 +1,7 @@
 // @ts-check
 
 import { createClockLink } from "./clockLink.js";
+import { chordNoteLevel, createPeakLimiter } from "./loudness.js";
 import { findNearestSample, startSampleVoice } from "./sampler.js";
 import { startSynthVoice } from "./synth.js";
 
@@ -23,30 +24,14 @@ import { startSynthVoice } from "./synth.js";
  *   listener. Notes of the previous chord fade out in the order they were struck as the new chord unfolds, and
  *   those still waiting to sound are dropped.
  * @property {(note: number) => number} playNote
- *   Sounds one note at once at a fixed loudness and lets it fade after a short hold, leaving the notes of chords
- *   untouched. Returns the seconds until the note reaches the listener.
+ *   Sounds one note at once at the loudness of a single-note chord and lets it fade after a short hold, leaving
+ *   the notes of chords untouched. Returns the seconds until the note reaches the listener.
  * @property {(samples: PianoSamples) => void} usePiano Plays piano recordings from now on.
  */
 
-const MASTER_LEVEL = 0.55;
-const VELOCITY_SCALE = 200;
-const HIGHEST_CHORD_VELOCITY = 100;
-const HIGHEST_MIDI_VELOCITY = 127;
+const MASTER_LEVEL = 0.5;
 const SCHEDULING_DELAY_SECONDS = 0.01;
-const SINGLE_NOTE_VELOCITY = 70;
 const SINGLE_NOTE_HOLD_SECONDS = 0.6;
-
-/**
- * Softens every note as chords grow, so loudness stays even.
- * @param {number} noteCount
- * @returns {number} MIDI velocity from 0 to 100.
- */
-export function chordVelocity(noteCount) {
-    if (noteCount === 0) {
-        return 0;
-    }
-    return Math.max(1, Math.min(HIGHEST_CHORD_VELOCITY, Math.round(VELOCITY_SCALE / Math.sqrt(noteCount))));
-}
 
 /**
  * @param {AudioContext} context
@@ -54,14 +39,6 @@ export function chordVelocity(noteCount) {
  */
 function measureOutputDelay(context) {
     return SCHEDULING_DELAY_SECONDS + (context.outputLatency || context.baseLatency || 0);
-}
-
-/**
- * @param {number} velocity MIDI velocity.
- * @returns {number} Peak gain of a note struck with that velocity.
- */
-function velocityToLevel(velocity) {
-    return (velocity / HIGHEST_MIDI_VELOCITY) ** 2;
 }
 
 /**
@@ -85,7 +62,7 @@ export function createAudioEngine() {
             const context = new AudioContext();
             const master = context.createGain();
             master.gain.value = MASTER_LEVEL;
-            master.connect(context.createDynamicsCompressor()).connect(context.destination);
+            master.connect(createPeakLimiter(context)).connect(context.destination);
             output = { context, destination: master, clock: createClockLink(context) };
         }
         return output;
@@ -119,7 +96,7 @@ export function createAudioEngine() {
             ringing.forEach(({ voice, delaySeconds }) => {
                 voice.release(voice.startTime >= chordTime ? chordTime : chordTime + delaySeconds);
             });
-            const level = velocityToLevel(chordVelocity(strikes.length));
+            const level = chordNoteLevel(Math.max(1, strikes.length));
             ringing = strikes.map(({ note, delaySeconds }) => ({
                 voice: startVoice(context, destination, note, level, chordTime + delaySeconds),
                 delaySeconds,
@@ -129,7 +106,7 @@ export function createAudioEngine() {
         playNote(note) {
             const { context, destination, clock } = openOutput();
             const startTime = clock.toAudioTime(SCHEDULING_DELAY_SECONDS);
-            const voice = startVoice(context, destination, note, velocityToLevel(SINGLE_NOTE_VELOCITY), startTime);
+            const voice = startVoice(context, destination, note, chordNoteLevel(1), startTime);
             voice.release(startTime + SINGLE_NOTE_HOLD_SECONDS);
             return measureOutputDelay(context);
         },

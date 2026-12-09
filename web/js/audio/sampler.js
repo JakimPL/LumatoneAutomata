@@ -27,7 +27,7 @@ const ATTACK_THRESHOLD = 0.004;
 const ATTACK_MARGIN_SECONDS = 0.001;
 const LONGEST_LEAD_IN_SECONDS = 0.1;
 const DECODER_CHANNELS = 2;
-const RECORDING_GAIN = 2.5;
+const RECORDING_GAIN = 4;
 
 /**
  * @param {unknown} raw
