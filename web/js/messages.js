@@ -57,6 +57,10 @@ export const MESSAGES = Object.freeze({
     "controls.openSettings.label": "Settings (S)",
 
     "toast.nothingLit": "Light a few keys first, or press Random",
+
+    "sound.title": "Sound",
+    "sound.close": "Close sound",
+    "sound.open.label": "Choose the sound (I)",
     "toast.soundUnavailable": "Could not load {name}",
 
 
@@ -114,6 +118,7 @@ export const MESSAGES = Object.freeze({
     "settings.density.note": "Share of the keys the Random button lights.",
     "settings.arpeggio.label": "Arpeggio",
     "settings.arpeggio.value": "{amount}",
+    "settings.sound.label": "Sound",
     "settings.midi.label": "MIDI output",
     "settings.midi.reconnect": "Reconnect",
     "settings.midi.reconnectHint": "Use after plugging the device back in.",

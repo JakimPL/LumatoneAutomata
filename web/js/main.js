@@ -26,6 +26,7 @@ import { createKeybedRenderer } from "./view/keybedRenderer.js";
 import { attachMidiPanel } from "./view/midi/midiPanel.js";
 import { attachPointerPainting } from "./view/pointerPainting.js";
 import { attachReadout } from "./view/readout.js";
+import { attachSoundPicker } from "./view/sound/soundPicker.js";
 import { attachAdvancedSettings } from "./view/settings/advanced.js";
 import { createSettingsHost } from "./view/settings/host.js";
 import { attachSettingsPanel } from "./view/settings/panel.js";
@@ -123,6 +124,7 @@ async function start() {
     attachSettingsPanel({ store, actions, keyField });
     attachAdvancedSettings({ store, actions, midiActions });
     const midiPanel = attachMidiPanel({ store, midiActions });
+    const soundPicker = attachSoundPicker({ store, soundActions });
     attachReadout(store);
     const tempoEntry = attachTempoEntry(store, actions);
     attachVolumeFaders(store, actions);
@@ -132,6 +134,7 @@ async function start() {
         actions,
         showToast,
         openMidi: midiPanel.open,
+        openSound: soundPicker.open,
         openSettings: settingsHost.open,
         focusTempo: tempoEntry.focus,
     });

@@ -1,0 +1,240 @@
+.readout__cell--sound {
+    position: relative;
+}
+
+.readout__open {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-shadow: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.readout__open::before {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+    border-radius: 6px;
+    transition: background-color 0.12s;
+}
+
+.readout__open:hover::before {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.readout__open:focus-visible {
+    outline: none;
+}
+
+.readout__open:focus-visible::before {
+    outline: 2px solid var(--lamp);
+    outline-offset: -2px;
+}
+
+.readout__open > span {
+    display: block;
+}
+
+.caret {
+    flex: none;
+    width: 10px;
+    height: 6px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.readout__open .caret {
+    color: var(--display-dim);
+    transition: color 0.12s;
+}
+
+.readout__open:hover .caret {
+    color: var(--display-ink);
+}
+
+.sound-sheet {
+    width: max-content;
+    max-width: calc(100% - 24px);
+}
+
+.sound-sheet[data-placement="anchored"] {
+    position: fixed;
+    inset: var(--drop-top, 0) auto auto var(--drop-left, 0);
+    margin: 0;
+}
+
+.sound-sheet[data-placement="anchored"]::backdrop {
+    background: rgba(24, 25, 28, 0.16);
+}
+
+.sound-sheet__body {
+    display: grid;
+    gap: 12px;
+    padding: 14px 16px 16px;
+}
+
+.sound-sheet h2 {
+    font-size: 13px;
+}
+
+.sound-display {
+    --row-height: 33px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(132px, max-content));
+    row-gap: 12px;
+    padding: 8px 4px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #08090b, var(--display));
+    color: var(--display-dim);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.8),
+        0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+.sound-family {
+    display: grid;
+    grid-template-rows: auto repeat(var(--sound-rows, 1), var(--row-height));
+    align-content: start;
+    gap: 1px;
+    padding: 0 4px;
+}
+
+.sound-family + .sound-family {
+    border-left: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.sound-family__name {
+    padding: 0 10px 5px;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.sound-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.sound-row:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.sound-row input {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: none;
+    width: 8px;
+    height: 3px;
+    margin: 0;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: inherit;
+}
+
+.sound-row.is-chosen {
+    background: rgba(63, 155, 255, 0.13);
+    color: var(--display-ink);
+    text-shadow: 0 0 9px rgba(110, 180, 255, 0.5);
+}
+
+.sound-row.is-chosen input {
+    background: var(--lamp);
+    box-shadow:
+        0 0 6px var(--lamp),
+        0 0 1px #ffffff;
+}
+
+.sound-row.is-loading input {
+    animation: sound-loading 0.8s steps(2, jump-none) infinite;
+}
+
+.sound-row.is-loading::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    bottom: 4px;
+    width: calc((100% - 20px) * var(--progress, 0));
+    height: 2px;
+    border-radius: 1px;
+    background: var(--lamp);
+    box-shadow: 0 0 6px var(--lamp);
+    transition: width 0.15s;
+}
+
+.sound-row:has(input:focus-visible) {
+    outline: 2px solid var(--lamp);
+    outline-offset: -2px;
+}
+
+.sheet .sound-row input:focus-visible {
+    outline: none;
+}
+
+@keyframes sound-loading {
+    to {
+        opacity: 0.25;
+    }
+}
+
+.field--sound {
+    display: none;
+}
+
+.sound-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sound-field > span {
+    display: block;
+    text-align: left;
+}
+
+@media (max-width: 900px), (max-height: 560px) {
+    .field--sound {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .sound-display {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sound-family:nth-child(odd) {
+        border-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sound-row.is-loading input {
+        animation: none;
+    }
+}

@@ -1,6 +1,6 @@
 # Lumatone Automata
 
-A web page that turns a picture of the Lumatone, a 280-key hexagonal keyboard, into a musical cellular automaton. Each key is a note. You light keys, and each generation of the automaton plays as a chord on a sampled piano. The page works on desktop and mobile, and it fits on one screen.
+A web page that turns a picture of the Lumatone, a 280-key hexagonal keyboard, into a musical cellular automaton. Each key is a note. You light keys, and each generation of the automaton plays as a chord on a sampled piano or another instrument of your choice. The page works on desktop and mobile, and it fits on one screen.
 
 The page lives in the `web` folder. It is a set of static files: HTML, CSS, JavaScript modules, a configuration file and piano recordings. It needs no build step.
 
@@ -37,12 +37,19 @@ Upload the whole folder each time, the hidden `.htaccess` file included; the Fil
 | Backspace | Turn all keys off |
 | − and + | Slower and faster |
 | T | Type a tempo (or click the number under − and +) |
+| I | Choose the sound |
 | M | Open the MIDI output and input |
 | S | Open the settings |
 
 On wide and tall screens the options sit next to the instrument. They hold the rule, the scale steps, the note mapping, the share of keys Random lights, and the arpeggio. The More button opens the advanced settings. On phones the More button opens the options and the advanced settings together.
 
 The rule decides which keys are lit after each step. A key looks at its six neighbors: a lit key stays lit when the number of lit neighbors is in the first list, and a dark key lights up when it is in the second. Each case appears as a button with a small picture. In the advanced settings you can also type the rule as text, such as `3,4;2`.
+
+## Sounds
+
+Click the sound name on the black display, or press I, to choose the instrument. The instruments come in four groups: keys, plucked strings, mallets and synthesizers. A click switches the sound and plays one note of it, and the list stays open so you can compare instruments. The recorded instruments download the first time you pick them; a thin line under the name shows the progress. The synthesizers play at once. The page remembers your choice for the next visit.
+
+On small screens the display leaves the sound out; there the Sound field under the More button opens the same list.
 
 ## MIDI
 

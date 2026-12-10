@@ -23,6 +23,7 @@ const COMMAND_BY_KEY = {
     "+": "faster",
     "=": "faster",
     m: "openMidi",
+    i: "openSound",
     s: "openSettings",
     t: "focusTempo",
 };
@@ -36,6 +37,7 @@ const REPEATABLE_COMMANDS = new Set(["slower", "faster"]);
  * @param {Actions} dependencies.actions
  * @param {(text: string) => void} dependencies.showToast
  * @param {() => void} dependencies.openMidi
+ * @param {() => void} dependencies.openSound
  * @param {() => void} dependencies.openSettings
  * @param {() => void} dependencies.focusTempo
  * @returns {void}
@@ -45,6 +47,7 @@ export function attachControls({
     actions,
     showToast,
     openMidi,
+    openSound,
     openSettings,
     focusTempo,
 }) {
@@ -62,6 +65,7 @@ export function attachControls({
         slower: () => actions.changeTempo(-TEMPO_STEP),
         faster: () => actions.changeTempo(TEMPO_STEP),
         openMidi,
+        openSound,
         openSettings,
         focusTempo,
         toggleAutoplay() {

@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="css/midi.css">
     <link rel="stylesheet" href="css/deck.css">
     <link rel="stylesheet" href="css/volume.css">
+    <link rel="stylesheet" href="css/sound.css">
 </head>
 
 <body>
@@ -38,7 +39,7 @@
                             </svg>
                             <h1 class="panel__title" data-message="panel.title"></h1>
                         </div>
-                        <dl class="readout">
+                        <dl class="readout" id="readout">
                             <div class="readout__cell">
                                 <dt data-message="readout.generation"></dt>
                                 <dd id="readout-generation"></dd>
@@ -53,7 +54,11 @@
                             </div>
                             <div class="readout__cell readout__cell--sound">
                                 <dt data-message="readout.sound"></dt>
-                                <dd id="readout-sound"></dd>
+                                <dd>
+                                    <button type="button" class="readout__open" id="readout-sound-open"
+                                        aria-haspopup="dialog" aria-describedby="readout-sound"
+                                        data-message-label="sound.open.label"><span id="readout-sound"></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg></button>
+                                </dd>
                             </div>
                         </dl>
                     </div>
@@ -319,6 +324,12 @@
                 <section class="advanced" id="settings-advanced" aria-labelledby="settings-advanced-heading">
                     <h3 class="advanced__heading" id="settings-advanced-heading"
                         data-message="settings.advanced.heading"></h3>
+                    <div class="field field--sound">
+                        <span class="field__title" id="setting-sound-label" data-message="settings.sound.label"></span>
+                        <button type="button" class="outline-button sound-field" id="setting-sound" aria-haspopup="dialog"
+                            aria-labelledby="setting-sound-label setting-sound-name"><span
+                                id="setting-sound-name"></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg></button>
+                    </div>
                     <div class="field field--code">
                         <label for="setting-rule" data-message="settings.rule.code"></label>
                         <input class="rule__code" id="setting-rule" name="rule" type="text" autocomplete="off"
@@ -387,6 +398,20 @@
                 <span class="midi-channel__label" id="midi-channel-label" data-message="midi.channel"></span>
                 <div class="midi-channel__rows" id="midi-channels"></div>
             </div>
+        </div>
+    </dialog>
+
+    <dialog class="sheet sound-sheet" id="sound-dialog" aria-labelledby="sound-title" data-placement="anchored">
+        <div class="sound-sheet__body">
+            <header class="sheet__header">
+                <h2 id="sound-title" data-message="sound.title"></h2>
+                <button type="button" class="sheet__close" id="sound-close" data-message-label="sound.close">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6.5 6.5 11 11m0-11-11 11" />
+                    </svg>
+                </button>
+            </header>
+            <div class="sound-display" id="sound-instruments" role="radiogroup" aria-labelledby="sound-title"></div>
         </div>
     </dialog>
 
