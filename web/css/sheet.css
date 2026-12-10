@@ -25,6 +25,21 @@
     padding: 18px;
 }
 
+.settings-sheet {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.settings-sheet__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 16px;
+    margin: -4px;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
 .sheet__header,
 .sheet__footer {
     display: flex;
@@ -119,6 +134,7 @@
 }
 
 .sheet button:focus-visible,
+.sheet input:focus-visible,
 .sheet textarea:focus-visible {
     outline: 2px solid var(--lamp);
     outline-offset: 2px;
@@ -139,6 +155,14 @@
         gap: 8px;
         max-height: calc(100dvh - 16px);
         padding: 12px 16px;
+    }
+
+    .settings-sheet > .sheet__header {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
     }
 }
 

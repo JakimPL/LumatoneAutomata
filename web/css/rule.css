@@ -1,31 +1,18 @@
 .field--rule {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-        "title code"
-        "caption caption"
-        "counts counts"
-        "survive-label survive-label"
-        "survive-row survive-row"
-        "born-label born-label"
-        "born-row born-row"
-        "note note";
+        "caption"
+        "counts"
+        "survive-label"
+        "survive-row"
+        "born-label"
+        "born-row";
     gap: 4px 12px;
     align-items: center;
 }
 
-.rule__title {
-    grid-area: title;
-}
-
-.field input.rule__code {
-    grid-area: code;
-    width: 104px;
-    text-align: center;
-}
-
 .rule__caption {
     grid-area: caption;
-    margin-top: 4px;
 }
 
 .rule__caption,
@@ -74,11 +61,6 @@
 
 .rule__row--born {
     grid-area: born-row;
-}
-
-.field--rule > .field__note {
-    grid-area: note;
-    margin-top: 2px;
 }
 
 .rule__row .cap-button {
@@ -152,21 +134,13 @@
 
 @container settings (min-width: 800px) {
     .field--rule {
-        grid-template-columns: auto auto auto;
+        grid-template-columns: auto auto;
         grid-template-areas:
-            "title caption counts"
-            "code survive-label survive-row"
-            ". born-label born-row"
-            "note note note";
-        gap: 4px 12px;
+            "caption counts"
+            "survive-label survive-row"
+            "born-label born-row";
     }
 
-    .field input.rule__code {
-        width: 84px;
-        align-self: start;
-    }
-
-    .rule__caption,
     .rule__label--born {
         margin-top: 0;
     }

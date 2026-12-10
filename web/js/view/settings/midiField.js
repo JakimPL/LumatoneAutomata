@@ -13,8 +13,8 @@ import { showFieldError, showFieldNote } from "./fieldNote.js";
 
 /**
  * @typedef {Object} MidiField
- * @property {(midi: MidiState, arpeggio: number) => void} show
- *   Shows the MIDI choices and what they need; call whenever access, the ports, the choices or the arpeggio change.
+ * @property {(midi: MidiState) => void} show
+ *   Shows the MIDI choices and what they need; call whenever access, the ports or the choices change.
  */
 
 /**
@@ -40,10 +40,9 @@ const STATUSES_WITHOUT_SEARCH = new Set(["ready", "pending", "insecure", "unsupp
 
 /**
  * @param {MidiState} midi
- * @param {number} arpeggio
  * @returns {MidiNote}
  */
-function describeMidi(midi, arpeggio) {
+function describeMidi(midi) {
     if (midi.status !== "ready") {
         return { text: getMessage(STATUS_MESSAGES[midi.status]), needsAction: STATUSES_NEEDING_ACTION.has(midi.status) };
     }
@@ -54,9 +53,6 @@ function describeMidi(midi, arpeggio) {
     }
     if (midi.portId === null && midi.portName !== null) {
         return { text: formatMessage("settings.midi.missing", { name: midi.portName }), needsAction: true };
-    }
-    if (midi.portId !== null && midi.oneNoteAtATime && arpeggio === 0) {
-        return { text: getMessage("settings.midi.oneNoteNeedsArpeggio"), needsAction: true };
     }
     return {
         text: getMessage(midi.ports.length === 0 ? "settings.midi.noPorts" : "settings.midi.ready"),
@@ -73,8 +69,7 @@ function listKey(ports) {
 }
 
 /**
- * Connects the MIDI output choices: finding devices, the port, the channel,
- * the built-in sound and the one-note-at-a-time mode.
+ * Connects the MIDI output choices: finding devices, the port and the channel.
  * @param {MidiActions} midiActions
  * @returns {MidiField}
  */
@@ -82,13 +77,8 @@ export function createMidiField(midiActions) {
     const controls = requireElement("setting-midi-controls", HTMLElement);
     const portSelect = requireElement("setting-midi-port", HTMLSelectElement);
     const channelSelect = requireElement("setting-midi-channel", HTMLSelectElement);
-    const builtInRow = requireElement("setting-midi-built-in-row", HTMLElement);
-    const builtInInput = requireElement("setting-midi-built-in", HTMLInputElement);
-    const oneNoteRow = requireElement("setting-midi-one-note-row", HTMLElement);
-    const oneNoteInput = requireElement("setting-midi-one-note", HTMLInputElement);
     const note = requireElement("setting-midi-note", HTMLElement);
     const connectButton = requireElement("setting-midi-connect", HTMLButtonElement);
-    const reconnectButton = requireElement("setting-midi-reconnect", HTMLButtonElement);
     let shownListKey = "";
 
     for (let channel = 0; channel < MIDI_CHANNEL_COUNT; channel += 1) {
@@ -96,16 +86,12 @@ export function createMidiField(midiActions) {
             new Option(formatMessage("settings.midi.channelValue", { channel: channel + 1 }), String(channel)),
         );
     }
-    reconnectButton.dataset.help = getMessage("settings.midi.reconnectHelp");
 
     connectButton.addEventListener("click", midiActions.connect);
-    reconnectButton.addEventListener("click", midiActions.reconnect);
     portSelect.addEventListener("change", () => {
         midiActions.selectPort(portSelect.value === NO_PORT_VALUE ? null : portSelect.value);
     });
     channelSelect.addEventListener("change", () => midiActions.setChannel(Number(channelSelect.value)));
-    builtInInput.addEventListener("change", () => midiActions.setBuiltInSound(builtInInput.checked));
-    oneNoteInput.addEventListener("change", () => midiActions.setOneNoteAtATime(oneNoteInput.checked));
 
     /**
      * Rebuilds the port list only when ports come or go, so an open list stays open.
@@ -125,22 +111,15 @@ export function createMidiField(midiActions) {
     }
 
     return {
-        show(midi, arpeggio) {
-            const ready = midi.status === "ready";
-            const portChosen = ready && midi.portId !== null;
-            controls.hidden = !ready;
-            builtInRow.hidden = !portChosen;
-            oneNoteRow.hidden = !portChosen;
+        show(midi) {
+            controls.hidden = midi.status !== "ready";
             connectButton.hidden = STATUSES_WITHOUT_SEARCH.has(midi.status);
-            reconnectButton.hidden = !portChosen;
 
             showPorts(midi.ports);
             portSelect.value = midi.portId ?? NO_PORT_VALUE;
             channelSelect.value = String(midi.channel);
-            builtInInput.checked = midi.builtInSound;
-            oneNoteInput.checked = midi.oneNoteAtATime;
 
-            const { text, needsAction } = describeMidi(midi, arpeggio);
+            const { text, needsAction } = describeMidi(midi);
             if (needsAction) {
                 showFieldError(note, text);
             } else {

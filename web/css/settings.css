@@ -13,13 +13,9 @@
 
 .sheet .settings {
     --rule-button-height: 40px;
-    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 12px;
-    max-height: calc(100dvh - 24px);
-    padding: 18px;
 }
 
-.settings__header,
 .settings__footer {
     display: flex;
     align-items: center;
@@ -43,14 +39,9 @@
 
 .sheet .settings__fields {
     gap: 10px;
-    margin: -4px;
-    padding: 4px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
 }
 
 .settings__help {
-    display: none;
     flex: 1;
     min-width: 0;
     margin: 0;
@@ -63,7 +54,12 @@
 }
 
 .settings__help.is-invalid {
+    font-weight: 600;
     color: var(--danger);
+}
+
+.settings__reset {
+    margin: 0;
 }
 
 .field {
@@ -95,8 +91,9 @@
     grid-area: arpeggio;
 }
 
-.field label:not(.field__inline, .field__check),
-.field > legend {
+.field label:not(.field__inline),
+.field > legend,
+.field__title {
     padding: 0;
     font-size: 12px;
     font-weight: 600;
@@ -225,6 +222,16 @@
     color: var(--ink-soft);
 }
 
+.settings .field__note {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .field.is-invalid input {
     border-color: var(--danger);
 }
@@ -237,6 +244,24 @@
 .settings input:focus-visible {
     outline: 2px solid var(--lamp);
     outline-offset: 2px;
+}
+
+@container settings (max-width: 539.98px) {
+    .settings__footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+    }
+
+    .settings__help {
+        flex: none;
+        height: calc(3 * 1.3em);
+        white-space: normal;
+    }
+
+    .settings__reset {
+        align-self: flex-end;
+    }
 }
 
 @container settings (min-width: 540px) {
@@ -284,15 +309,10 @@
         --field-height: 40px;
         --rule-button-height: 38px;
         gap: 8px;
-        padding: 12px 16px;
     }
 
     .sheet .settings__fields {
         gap: 6px 16px;
-    }
-
-    .sheet .field:not(.field--rule):not(.is-invalid) > .field__note {
-        display: none;
     }
 }
 
@@ -300,22 +320,9 @@
     .sheet .settings {
         --field-height: 36px;
         --rule-button-height: 36px;
-        max-height: calc(100dvh - 16px);
-    }
-
-    .sheet .settings__header {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
     }
 
     .sheet .field input[type="range"] {
         height: 24px;
-    }
-
-    .sheet .field__note {
-        font-size: 13px;
     }
 }

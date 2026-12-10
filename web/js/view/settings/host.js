@@ -1,20 +1,28 @@
 // @ts-check
 
-import { requireElement } from "../dom.js";
+import { getMessage } from "../../messages.js";
+import { requireElement, showText } from "../dom.js";
+
+/** @typedef {import("../../messages.js").MessageKey} MessageKey */
 
 /** @typedef {"docked" | "sheet"} SettingsPlacement */
 
 /**
  * @typedef {Object} SettingsHost
  * @property {(placement: SettingsPlacement) => void} place
- *   Shows the settings next to the instrument, or keeps them in the sheet that opens on request.
- * @property {() => boolean} isSheetOpen
- * @property {() => void} open Opens the sheet, or moves keyboard focus to the docked settings.
+ *   Shows the settings form next to the instrument, or keeps it in the sheet that opens on request.
+ * @property {() => boolean} showsFormInSheet Whether the open sheet holds the settings form at this moment.
+ * @property {() => void} open Opens the sheet.
  */
+
+/** @type {Readonly<Record<SettingsPlacement, MessageKey>>} */
+const SHEET_TITLES = Object.freeze({ docked: "settings.advanced.title", sheet: "settings.title" });
 
 /**
  * Gives the settings form its place on the page. The same form serves both
  * placements; it moves between the deck next to the instrument and the sheet.
+ * The sheet always holds the advanced settings, and its title names what it
+ * shows.
  * @param {Object} options
  * @param {HTMLElement} options.rig Element that carries the placement for the style sheets.
  * @param {() => void} options.onSheetClosed
@@ -23,8 +31,9 @@ import { requireElement } from "../dom.js";
 export function createSettingsHost({ rig, onSheetClosed }) {
     const deck = requireElement("settings-deck", HTMLElement);
     const dialog = requireElement("settings-dialog", HTMLDialogElement);
+    const sheetBody = requireElement("settings-sheet-body", HTMLElement);
+    const sheetTitle = requireElement("settings-title", HTMLElement);
     const form = requireElement("settings-form", HTMLFormElement);
-    const firstControl = requireElement("setting-rule", HTMLInputElement);
     const doneButton = requireElement("settings-done", HTMLButtonElement);
     const closeButton = requireElement("settings-close", HTMLButtonElement);
     /** @type {SettingsPlacement} */
@@ -40,15 +49,17 @@ export function createSettingsHost({ rig, onSheetClosed }) {
                 return;
             }
             placement = nextPlacement;
-            (placement === "docked" ? deck : dialog).append(form);
-            rig.dataset.settings = placement;
-        },
-        isSheetOpen: () => dialog.open,
-        open() {
             if (placement === "docked") {
-                firstControl.focus();
-                return;
+                deck.append(form);
+            } else {
+                sheetBody.prepend(form);
             }
+            rig.dataset.settings = placement;
+            dialog.dataset.settings = placement;
+            showText(sheetTitle, getMessage(SHEET_TITLES[placement]));
+        },
+        showsFormInSheet: () => dialog.open && placement === "sheet",
+        open() {
             dialog.showModal();
             doneButton.focus();
         },

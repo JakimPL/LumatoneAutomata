@@ -283,10 +283,6 @@
         0 0 1px #ffffff;
 }
 
-.rig[data-settings="docked"] .control-group--settings {
-    display: none;
-}
-
 .case[data-orientation="vertical"] .panel {
     flex-direction: column;
     min-width: 0;

@@ -94,13 +94,8 @@ export function attachSettingsPanel({ store, actions, midiActions, keyField }) {
     let shownNoteValues = null;
     /** @type {MidiState | null} */
     let shownMidi = null;
-    /** @type {number | null} */
-    let shownArpeggio = null;
 
-    const ruleField = createRuleField({
-        onRule: (rule) => actions.updateSettings({ rule }),
-        onNote: () => helpLine.refresh(),
-    });
+    const ruleField = createRuleField({ onRule: (rule) => actions.updateSettings({ rule }) });
     const midiField = createMidiField(midiActions);
     const helpLine = createHelpLine({
         fields,
@@ -163,10 +158,9 @@ export function attachSettingsPanel({ store, actions, midiActions, keyField }) {
             shownNoteValues = state.noteValues;
             showFields(state);
         }
-        if (state.midi !== shownMidi || state.settings.arpeggio !== shownArpeggio) {
+        if (state.midi !== shownMidi) {
             shownMidi = state.midi;
-            shownArpeggio = state.settings.arpeggio;
-            midiField.show(state.midi, state.settings.arpeggio);
+            midiField.show(state.midi);
         }
         helpLine.refresh();
     }

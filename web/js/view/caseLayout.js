@@ -55,7 +55,8 @@ function pickLargestKeys(arrangements) {
  * the docked settings, and the layout adopts the orientation that leaves the
  * largest keys. Docking holds while the keys stay comfortably large or give up
  * a negligible share of their size; past that point the settings move to the
- * sheet and the instrument takes the whole screen.
+ * sheet and the instrument takes the whole screen. While the sheet shows the
+ * settings form, the form stays there.
  * @param {Object} parts
  * @param {HTMLElement} parts.stage
  * @param {HTMLElement} parts.rig Element that holds the instrument and the docked settings.
@@ -147,7 +148,7 @@ export function attachCaseLayout({ stage, rig, caseElement, keybed, keyField, se
      * @returns {Arrangement[]} The arrangements that also hold the docked settings.
      */
     function dockSettings(arrangements, room) {
-        if (settingsHost.isSheetOpen() || arrangements.length === 0) {
+        if (settingsHost.showsFormInSheet() || arrangements.length === 0) {
             return [];
         }
         const smallestSpacing = Math.min(

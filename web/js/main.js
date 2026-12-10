@@ -18,6 +18,7 @@ import { applyMessages, requireElement } from "./view/dom.js";
 import { createKeybedRenderer } from "./view/keybedRenderer.js";
 import { attachPointerPainting } from "./view/pointerPainting.js";
 import { attachReadout } from "./view/readout.js";
+import { attachAdvancedSettings } from "./view/settings/advanced.js";
 import { createSettingsHost } from "./view/settings/host.js";
 import { attachSettingsPanel } from "./view/settings/panel.js";
 import { attachTempoEntry } from "./view/tempoEntry.js";
@@ -107,6 +108,7 @@ async function start() {
     const rig = requireElement("rig", HTMLElement);
     const settingsHost = createSettingsHost({ rig, onSheetClosed: () => updateLayout() });
     attachSettingsPanel({ store, actions, midiActions, keyField });
+    attachAdvancedSettings({ store, actions, midiActions });
     attachReadout(store);
     const tempoEntry = attachTempoEntry(store, actions);
     attachControls({

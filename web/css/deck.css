@@ -32,29 +32,6 @@
     gap: 6px;
 }
 
-.deck .settings__header,
-.deck .field__note {
-    position: absolute;
-    width: 1px;
-    min-width: 0;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-
-.deck .settings__done {
-    display: none;
-}
-
-.deck .settings__help {
-    display: block;
-}
-
-.deck .settings__help.is-invalid {
-    font-weight: 600;
-}
-
 .deck .settings__footer {
     min-height: 26px;
 }
@@ -71,7 +48,7 @@
     gap: 4px;
 }
 
-.deck .field label:not(.field__inline, .field__check),
+.deck .field label:not(.field__inline),
 .deck .field > legend,
 .deck .rule__caption,
 .deck .rule__label {
@@ -104,24 +81,6 @@
 .deck .field__value {
     font-size: 13px;
     color: var(--ink);
-}
-
-@container settings (max-width: 539.98px) {
-    .deck .settings__footer {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 2px;
-    }
-
-    .deck .settings__help {
-        flex: none;
-        height: calc(3 * 1.3em);
-        white-space: normal;
-    }
-
-    .deck .settings__reset {
-        align-self: flex-end;
-    }
 }
 
 @media (max-height: 720px) and (not (pointer: coarse)) {

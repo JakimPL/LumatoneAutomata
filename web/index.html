@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/panel.css">
 <link rel="stylesheet" href="css/sheet.css">
 <link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/advanced.css">
 <link rel="stylesheet" href="css/rule.css">
 <link rel="stylesheet" href="css/midi.css">
 <link rel="stylesheet" href="css/deck.css">
@@ -149,96 +150,116 @@
         <div class="keybed" id="keybed" role="img" data-message-label="keybed.label">
         </div>
     </section>
-    <section class="deck" id="settings-deck" aria-labelledby="settings-title"></section>
+    <section class="deck" id="settings-deck" data-message-label="settings.title"></section>
     </div>
 </main>
 
-<dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
-    <form class="settings" id="settings-form" novalidate>
-        <header class="settings__header">
+<dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title" data-settings="sheet">
+    <div class="sheet__form settings-sheet">
+        <header class="sheet__header">
             <h2 id="settings-title" data-message="settings.title"></h2>
             <button type="button" class="sheet__close" id="settings-close" data-message-label="settings.close">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
             </button>
         </header>
-        <div class="settings__fields" id="settings-fields">
-            <div class="field field--rule" role="group" aria-labelledby="setting-rule-label">
-                <label class="rule__title" id="setting-rule-label" for="setting-rule" data-message="settings.rule.label"></label>
-                <input class="rule__code" id="setting-rule" name="rule" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-rule-note">
-                <span class="rule__caption" id="rule-caption" data-message="settings.rule.neighbors"></span>
-                <div class="rule__counts" id="rule-counts" aria-hidden="true"></div>
-                <span class="rule__label rule__label--survive" id="rule-label-survive" data-message="settings.rule.surviveRow"></span>
-                <div class="rule__row rule__row--survive pill" id="rule-row-survive" role="group" aria-labelledby="rule-label-survive rule-caption"></div>
-                <span class="rule__label rule__label--born" id="rule-label-born" data-message="settings.rule.bornRow"></span>
-                <div class="rule__row rule__row--born pill" id="rule-row-born" role="group" aria-labelledby="rule-label-born rule-caption"></div>
-                <p class="field__note" id="setting-rule-note"></p>
-            </div>
-            <div class="field field--intervals">
-                <label for="setting-intervals" data-message="settings.intervals.label"></label>
-                <input id="setting-intervals" name="intervals" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-intervals-note">
-                <p class="field__note" id="setting-intervals-note"></p>
-            </div>
-            <fieldset class="field field--mapping">
-                <legend data-message="settings.mapping.label"></legend>
-                <div class="field__pair">
-                    <label class="field__inline" for="setting-coefficient-column">
-                        <span data-message="settings.mapping.column"></span>
-                        <input id="setting-coefficient-column" name="coefficient-column" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
-                    </label>
-                    <label class="field__inline" for="setting-coefficient-row">
-                        <span data-message="settings.mapping.row"></span>
-                        <input id="setting-coefficient-row" name="coefficient-row" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
-                    </label>
+        <div class="settings-sheet__body" id="settings-sheet-body">
+            <form class="settings" id="settings-form" novalidate>
+                <div class="settings__fields" id="settings-fields">
+                    <div class="field field--rule" role="group" aria-labelledby="rule-title" aria-describedby="rule-note">
+                        <span class="visually-hidden" id="rule-title" data-message="settings.rule.label"></span>
+                        <span class="rule__caption" id="rule-caption" data-message="settings.rule.neighbors"></span>
+                        <div class="rule__counts" id="rule-counts" aria-hidden="true"></div>
+                        <span class="rule__label rule__label--survive" id="rule-label-survive" data-message="settings.rule.surviveRow"></span>
+                        <div class="rule__row rule__row--survive pill" id="rule-row-survive" role="group" aria-labelledby="rule-label-survive rule-caption"></div>
+                        <span class="rule__label rule__label--born" id="rule-label-born" data-message="settings.rule.bornRow"></span>
+                        <div class="rule__row rule__row--born pill" id="rule-row-born" role="group" aria-labelledby="rule-label-born rule-caption"></div>
+                        <p class="field__note" id="rule-note"></p>
+                    </div>
+                    <div class="field field--intervals">
+                        <label for="setting-intervals" data-message="settings.intervals.label"></label>
+                        <input id="setting-intervals" name="intervals" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-intervals-note">
+                        <p class="field__note" id="setting-intervals-note"></p>
+                    </div>
+                    <fieldset class="field field--mapping">
+                        <legend data-message="settings.mapping.label"></legend>
+                        <div class="field__pair">
+                            <label class="field__inline" for="setting-coefficient-column">
+                                <span data-message="settings.mapping.column"></span>
+                                <input id="setting-coefficient-column" name="coefficient-column" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
+                            </label>
+                            <label class="field__inline" for="setting-coefficient-row">
+                                <span data-message="settings.mapping.row"></span>
+                                <input id="setting-coefficient-row" name="coefficient-row" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
+                            </label>
+                        </div>
+                        <p class="field__note" id="setting-mapping-note"></p>
+                    </fieldset>
+                    <div class="field field--slider field--density">
+                        <div class="field__heading">
+                            <label for="setting-density" data-message="settings.density.label"></label>
+                            <output class="field__value" id="setting-density-value" for="setting-density"></output>
+                        </div>
+                        <input id="setting-density" name="density" type="range" min="1" max="100" step="1" aria-describedby="setting-density-note">
+                        <p class="field__note" id="setting-density-note" data-message="settings.density.note"></p>
+                    </div>
+                    <div class="field field--slider field--arpeggio">
+                        <div class="field__heading">
+                            <label for="setting-arpeggio" data-message="settings.arpeggio.label"></label>
+                            <output class="field__value" id="setting-arpeggio-value" for="setting-arpeggio"></output>
+                        </div>
+                        <input id="setting-arpeggio" name="arpeggio" type="range" min="0" max="1" step="0.05" aria-describedby="setting-arpeggio-note">
+                        <p class="field__note" id="setting-arpeggio-note" data-message="settings.arpeggio.note"></p>
+                    </div>
+                    <fieldset class="field field--midi">
+                        <legend data-message="settings.midi.label"></legend>
+                        <div class="field__pair field__pair--wide" id="setting-midi-controls">
+                            <label class="field__inline" for="setting-midi-port">
+                                <span data-message="settings.midi.port"></span>
+                                <select id="setting-midi-port" name="midi-port" aria-describedby="setting-midi-note"></select>
+                            </label>
+                            <label class="field__inline" for="setting-midi-channel">
+                                <span data-message="settings.midi.channel"></span>
+                                <select id="setting-midi-channel" name="midi-channel"></select>
+                            </label>
+                        </div>
+                        <p class="field__note" id="setting-midi-note"></p>
+                        <button type="button" class="outline-button" id="setting-midi-connect" data-message="settings.midi.connect"></button>
+                    </fieldset>
                 </div>
-                <p class="field__note" id="setting-mapping-note"></p>
-            </fieldset>
-            <div class="field field--slider field--density">
-                <div class="field__heading">
-                    <label for="setting-density" data-message="settings.density.label"></label>
-                    <output class="field__value" id="setting-density-value" for="setting-density"></output>
+                <footer class="settings__footer">
+                    <p class="settings__help" id="settings-help" aria-hidden="true"></p>
+                    <button type="button" class="text-button settings__reset" id="settings-reset" data-message="settings.reset"></button>
+                </footer>
+            </form>
+            <section class="advanced" id="settings-advanced" aria-labelledby="settings-advanced-heading">
+                <h3 class="advanced__heading" id="settings-advanced-heading" data-message="settings.advanced.heading"></h3>
+                <div class="field field--code">
+                    <label for="setting-rule" data-message="settings.rule.code"></label>
+                    <input class="rule__code" id="setting-rule" name="rule" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-rule-note">
+                    <p class="field__note" id="setting-rule-note"></p>
                 </div>
-                <input id="setting-density" name="density" type="range" min="1" max="100" step="1" aria-describedby="setting-density-note">
-                <p class="field__note" id="setting-density-note" data-message="settings.density.note"></p>
-            </div>
-            <div class="field field--slider field--arpeggio">
-                <div class="field__heading">
-                    <label for="setting-arpeggio" data-message="settings.arpeggio.label"></label>
-                    <output class="field__value" id="setting-arpeggio-value" for="setting-arpeggio"></output>
-                </div>
-                <input id="setting-arpeggio" name="arpeggio" type="range" min="0" max="1" step="0.05" aria-describedby="setting-arpeggio-note">
-                <p class="field__note" id="setting-arpeggio-note" data-message="settings.arpeggio.note"></p>
-            </div>
-            <fieldset class="field field--midi">
-                <legend data-message="settings.midi.label"></legend>
-                <div class="field__pair field__pair--wide" id="setting-midi-controls">
-                    <label class="field__inline" for="setting-midi-port">
-                        <span data-message="settings.midi.port"></span>
-                        <select id="setting-midi-port" name="midi-port" aria-describedby="setting-midi-note"></select>
+                <div class="field field--midi-options" role="group" aria-labelledby="setting-midi-options-label">
+                    <span class="field__title" id="setting-midi-options-label" data-message="settings.midi.label"></span>
+                    <label class="switch" for="setting-midi-built-in">
+                        <span data-message="settings.midi.builtIn"></span>
+                        <input id="setting-midi-built-in" name="midi-built-in" type="checkbox" role="switch">
                     </label>
-                    <label class="field__inline" for="setting-midi-channel">
-                        <span data-message="settings.midi.channel"></span>
-                        <select id="setting-midi-channel" name="midi-channel"></select>
+                    <label class="switch" for="setting-midi-one-note">
+                        <span data-message="settings.midi.oneNote"></span>
+                        <input id="setting-midi-one-note" name="midi-one-note" type="checkbox" role="switch" aria-describedby="setting-midi-options-note">
                     </label>
+                    <div class="advanced__action">
+                        <button type="button" class="outline-button" id="setting-midi-reconnect" data-message="settings.midi.reconnect" aria-describedby="setting-midi-reconnect-hint"></button>
+                        <p class="advanced__hint" id="setting-midi-reconnect-hint" data-message="settings.midi.reconnectHint"></p>
+                    </div>
+                    <p class="field__note" id="setting-midi-options-note"></p>
                 </div>
-                <label class="field__check" id="setting-midi-built-in-row" for="setting-midi-built-in">
-                    <input id="setting-midi-built-in" name="midi-built-in" type="checkbox">
-                    <span data-message="settings.midi.builtIn"></span>
-                </label>
-                <label class="field__check" id="setting-midi-one-note-row" for="setting-midi-one-note">
-                    <input id="setting-midi-one-note" name="midi-one-note" type="checkbox">
-                    <span data-message="settings.midi.oneNote"></span>
-                </label>
-                <p class="field__note" id="setting-midi-note"></p>
-                <button type="button" class="outline-button" id="setting-midi-connect" data-message="settings.midi.connect"></button>
-                <button type="button" class="outline-button" id="setting-midi-reconnect" data-message="settings.midi.reconnect"></button>
-            </fieldset>
+            </section>
         </div>
-        <footer class="settings__footer">
-            <p class="settings__help" id="settings-help" aria-hidden="true"></p>
-            <button type="button" class="text-button settings__reset" id="settings-reset" data-message="settings.reset"></button>
-            <button type="button" class="solid-button settings__done" id="settings-done" data-message="settings.done"></button>
+        <footer class="sheet__footer sheet__footer--end">
+            <button type="button" class="solid-button" id="settings-done" data-message="settings.done"></button>
         </footer>
-    </form>
+    </div>
 </dialog>
 
 <dialog class="sheet" id="copy-dialog" aria-labelledby="copy-title">
