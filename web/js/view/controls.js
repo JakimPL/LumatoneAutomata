@@ -27,6 +27,7 @@ const COMMAND_BY_KEY = {
     "-": "slower",
     "+": "faster",
     "=": "faster",
+    m: "openMidi",
     s: "openSettings",
     t: "focusTempo",
 };
@@ -42,6 +43,7 @@ const REPEATABLE_COMMANDS = new Set(["slower", "faster"]);
  * @param {KeyFieldDefinition} dependencies.keyFieldDefinition
  * @param {(text: string, confirmation: string) => Promise<void>} dependencies.copy
  * @param {(text: string) => void} dependencies.showToast
+ * @param {() => void} dependencies.openMidi
  * @param {() => void} dependencies.openSettings
  * @param {() => void} dependencies.focusTempo
  * @returns {void}
@@ -53,6 +55,7 @@ export function attachControls({
     keyFieldDefinition,
     copy,
     showToast,
+    openMidi,
     openSettings,
     focusTempo,
 }) {
@@ -69,6 +72,7 @@ export function attachControls({
         clear: actions.clear,
         slower: () => actions.changeTempo(-TEMPO_STEP),
         faster: () => actions.changeTempo(TEMPO_STEP),
+        openMidi,
         openSettings,
         focusTempo,
         toggleAutoplay() {

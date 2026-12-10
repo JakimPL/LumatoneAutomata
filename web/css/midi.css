@@ -1,58 +1,227 @@
-.field--midi {
-    grid-area: midi;
-    width: min(100%, 640px);
+.midi-sheet {
+    position: fixed;
+    inset: var(--drop-top, 0) auto auto var(--drop-left, 0);
+    width: min(324px, calc(100% - 24px));
+    margin: 0;
 }
 
-.settings [hidden] {
-    display: none !important;
+.midi-sheet::backdrop {
+    background: rgba(24, 25, 28, 0.16);
 }
 
-.field select {
-    width: 100%;
-    height: var(--field-height);
-    padding: 0 8px;
-    border: 1px solid rgba(0, 0, 0, 0.35);
+.midi-sheet__body {
+    display: grid;
+    gap: 12px;
+    padding: 14px 16px 16px;
+}
+
+.midi-sheet h2 {
+    font-size: 13px;
+}
+
+.midi-display {
+    --port-height: 33px;
+    display: grid;
+    height: calc(4 * var(--port-height) + 13px);
     border-radius: 9px;
-    background: var(--field);
-    color: var(--ink);
-    font-family: var(--font-legend);
-    font-size: 16px;
+    background: linear-gradient(180deg, #08090b, var(--display));
+    color: var(--display-dim);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.8),
+        0 0 0 1px rgba(0, 0, 0, 0.55);
 }
 
-.field__pair--wide {
-    grid-template-columns: 2fr 1fr;
+.midi-ports {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1px;
+    min-height: 0;
+    padding: 5px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--display-dim) transparent;
+    scrollbar-width: thin;
 }
 
-.outline-button {
-    justify-self: start;
-    height: 40px;
+.midi-port {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--port-height);
+    margin: 0;
+    padding: 0 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+label.midi-port {
+    cursor: pointer;
+}
+
+.midi-port > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.midi-port input,
+.midi-port__lamp {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: none;
+    width: 8px;
+    height: 3px;
+    margin: 0;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: inherit;
+}
+
+label.midi-port:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.midi-port.is-chosen {
+    background: rgba(63, 155, 255, 0.13);
+    color: var(--display-ink);
+    text-shadow: 0 0 9px rgba(110, 180, 255, 0.5);
+}
+
+.midi-port.is-chosen input,
+.midi-port.is-chosen .midi-port__lamp {
+    background: var(--lamp);
+    box-shadow:
+        0 0 6px var(--lamp),
+        0 0 1px #ffffff;
+}
+
+.midi-port--alert.is-chosen {
+    background: rgba(255, 90, 71, 0.13);
+    text-shadow: 0 0 9px rgba(255, 90, 71, 0.45);
+}
+
+.midi-port--alert.is-chosen input,
+.midi-port--alert.is-chosen .midi-port__lamp {
+    background: var(--alert-lamp);
+    box-shadow:
+        0 0 6px var(--alert-lamp),
+        0 0 1px #ffffff;
+}
+
+.midi-port:has(input:focus-visible) {
+    outline: 2px solid var(--lamp);
+    outline-offset: -2px;
+}
+
+.sheet .midi-port input:focus-visible {
+    outline: none;
+}
+
+.midi-notice {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 12px;
+    text-align: center;
+}
+
+.midi-notice__text {
+    margin: 0;
+    color: var(--display-ink);
+    text-shadow: 0 0 9px rgba(110, 180, 255, 0.5);
+}
+
+.midi-notice__text:empty {
+    display: none;
+}
+
+.midi-notice__button {
+    height: 38px;
     padding: 0 16px;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--display-dim);
     border-radius: 999px;
-    background: transparent;
-    color: var(--ink);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--display-ink);
     font-family: var(--font-legend);
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
 }
 
-.outline-button:hover:not(:disabled) {
-    background: rgba(0, 0, 0, 0.07);
+.midi-notice__button:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 
-.outline-button:disabled {
-    opacity: 0.4;
-    cursor: default;
+.midi-channel {
+    display: grid;
+    gap: 6px;
 }
 
-.settings select:focus-visible {
-    outline: 2px solid var(--lamp);
-    outline-offset: 2px;
+.midi-channel__label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
 }
 
-.deck .field select {
-    border-radius: 7px;
+.midi-channel__rows {
+    display: grid;
+    gap: 6px;
+}
+
+.midi-channel__row {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0;
+}
+
+.midi-channel__row .cap-button {
+    width: auto;
+    height: 36px;
+    font-family: var(--font-legend);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+.midi-channel__row .cap-button span {
+    transform: translateY(4px);
+}
+
+.midi-channel__row .cap-button:not(:first-child):not(:last-child) {
+    border-radius: 6px;
+}
+
+.midi-channel__row .cap-button + .cap-button {
+    box-shadow:
+        -1px 0 0 rgba(0, 0, 0, 0.2),
+        -2px 0 0 rgba(255, 255, 255, 0.55);
+}
+
+.midi-channel__row .cap-button[aria-pressed="true"] {
+    background-color: rgba(0, 0, 0, 0.1);
+    box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.26),
+        -1px 0 0 rgba(0, 0, 0, 0.2),
+        -2px 0 0 rgba(255, 255, 255, 0.55);
+}
+
+@media (max-width: 600px), (max-height: 560px) {
+    .midi-sheet {
+        inset: 0;
+        margin: auto;
+    }
+
+    .midi-sheet::backdrop {
+        background: rgba(24, 25, 28, 0.42);
+    }
 }

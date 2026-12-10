@@ -30,8 +30,7 @@
         "intervals"
         "mapping"
         "density"
-        "arpeggio"
-        "midi";
+        "arpeggio";
     gap: 12px;
     align-items: start;
     min-width: 0;
@@ -270,8 +269,7 @@
         grid-template-areas:
             "rule intervals mapping"
             "rule density density"
-            "rule arpeggio arpeggio"
-            "midi midi midi";
+            "rule arpeggio arpeggio";
         gap: 8px 20px;
     }
 }
@@ -281,8 +279,7 @@
         grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
         grid-template-areas:
             "rule intervals mapping"
-            "rule density arpeggio"
-            "midi midi midi";
+            "rule density arpeggio";
     }
 }
 
@@ -298,8 +295,7 @@
         grid-template-columns: auto minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
         grid-template-areas:
             "rule intervals mapping density"
-            "rule intervals mapping arpeggio"
-            "midi midi midi midi";
+            "rule intervals mapping arpeggio";
         gap: 8px 28px;
     }
 }

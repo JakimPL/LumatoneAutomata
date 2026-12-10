@@ -105,7 +105,6 @@
     justify-items: center;
 }
 
-.control-group--single .hints,
 .legends--single {
     grid-template-columns: auto;
 }
@@ -276,10 +275,18 @@
     transform: translateY(3px);
 }
 
-.cap-button--lamp[aria-pressed="true"]::after {
+.cap-button--lamp[aria-pressed="true"]::after,
+.cap-button--lamp[data-lamp="on"]::after {
     background: var(--lamp);
     box-shadow:
         0 0 6px var(--lamp),
+        0 0 1px #ffffff;
+}
+
+.cap-button--lamp[data-lamp="alert"]::after {
+    background: var(--alert-lamp);
+    box-shadow:
+        0 0 6px var(--alert-lamp),
         0 0 1px #ffffff;
 }
 

@@ -7,14 +7,11 @@ import { requireElement, showText } from "../dom.js";
 import { reportsError, showFieldError, showFieldNote, withdrawFieldError } from "./fieldNote.js";
 import { attachFocusRelease } from "./focusRelease.js";
 import { createHelpLine } from "./helpLine.js";
-import { createMidiField } from "./midiField.js";
 import { createRuleField } from "./ruleField.js";
 
 /** @typedef {import("../../keyfield/keyfield.js").KeyField} KeyField */
 /** @typedef {import("../../state/actions.js").Actions} Actions */
 /** @typedef {import("../../state/appState.js").AppState} AppState */
-/** @typedef {import("../../state/appState.js").MidiState} MidiState */
-/** @typedef {import("../../state/midiActions.js").MidiActions} MidiActions */
 /** @typedef {import("../../state/appState.js").Settings} Settings */
 /** @typedef {import("../../state/store.js").Store<AppState>} AppStore */
 /** @typedef {import("./rulePicker.js").RuleCase} RuleCase */
@@ -71,11 +68,10 @@ function describeMapping(noteValues) {
  * @param {Object} dependencies
  * @param {AppStore} dependencies.store
  * @param {Actions} dependencies.actions
- * @param {MidiActions} dependencies.midiActions
  * @param {KeyField} dependencies.keyField
  * @returns {void}
  */
-export function attachSettingsPanel({ store, actions, midiActions, keyField }) {
+export function attachSettingsPanel({ store, actions, keyField }) {
     const form = requireElement("settings-form", HTMLFormElement);
     const fields = requireElement("settings-fields", HTMLElement);
     const intervalsInput = requireElement("setting-intervals", HTMLInputElement);
@@ -92,11 +88,8 @@ export function attachSettingsPanel({ store, actions, midiActions, keyField }) {
     let shownSettings = null;
     /** @type {Int16Array | null} */
     let shownNoteValues = null;
-    /** @type {MidiState | null} */
-    let shownMidi = null;
 
     const ruleField = createRuleField({ onRule: (rule) => actions.updateSettings({ rule }) });
-    const midiField = createMidiField(midiActions);
     const helpLine = createHelpLine({
         fields,
         output: requireElement("settings-help", HTMLElement),
@@ -158,10 +151,6 @@ export function attachSettingsPanel({ store, actions, midiActions, keyField }) {
             shownNoteValues = state.noteValues;
             showFields(state);
         }
-        if (state.midi !== shownMidi) {
-            shownMidi = state.midi;
-            midiField.show(state.midi);
-        }
         helpLine.refresh();
     }
 
@@ -171,7 +160,6 @@ export function attachSettingsPanel({ store, actions, midiActions, keyField }) {
      */
     function showAfresh() {
         shownSettings = null;
-        shownMidi = null;
         show(store.getState());
     }
 

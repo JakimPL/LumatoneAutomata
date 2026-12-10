@@ -1,14 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { parseConfig } from "../../../web/js/config/loader.js";
-import { createInitialState } from "../../../web/js/state/appState.js";
-import { createMidiActions } from "../../../web/js/state/midiActions.js";
 import { createMidiPreferenceStore } from "../../../web/js/state/midiPreferences.js";
-import { createStore } from "../../../web/js/state/store.js";
-import { SMALL_FIELD, readRawConfig } from "../fixtures.js";
 import { createMemoryStorage } from "./fakeStorage.js";
-import { createRecordingMidiOutput } from "./fakeMidiOutput.js";
+import { openMidiSession } from "./midiSession.js";
 
 /** @typedef {import("../../../web/js/state/appState.js").MidiState} MidiState */
 /** @typedef {import("../../../web/js/state/midiPreferences.js").MidiPreferenceStore} MidiPreferenceStore */
@@ -18,22 +13,12 @@ const FIRST_SESSION_SYNTHESIZER = { id: "synthesizer-24", name: "SL STUDIO:SL ST
 const REPLUGGED_SYNTHESIZER = { id: "synthesizer-28", name: "SL STUDIO:SL STUDIO MIDI 1 28:0" };
 
 /**
- * @param {MidiPreferenceStore} preferences
- */
-function openSession(preferences) {
-    const store = createStore(createInitialState(parseConfig(readRawConfig()), SMALL_FIELD, Math.random));
-    const midi = createRecordingMidiOutput(true);
-    const actions = createMidiActions({ store, midiOutput: midi.output, preferences });
-    return { store, midi, actions };
-}
-
-/**
  * @param {Partial<MidiState>} choices
  * @returns {MidiPreferenceStore} A store holding the choices of an earlier visit on top of the first-visit state.
  */
 function rememberChoices(choices) {
     const preferences = createMidiPreferenceStore(createMemoryStorage().openStorage);
-    const { store } = openSession(preferences);
+    const { store } = openMidiSession(preferences);
     preferences.save({ ...store.getState().midi, ...choices });
     return preferences;
 }
@@ -45,7 +30,7 @@ describe("Returning to the page in Firefox scenario", () => {
         builtInSound: false,
         oneNoteAtATime: true,
     });
-    const { store, midi, actions } = openSession(preferences);
+    const { store, midi, actions } = openMidiSession(preferences);
 
     it("takes in the choices of the earlier visit", () => {
         actions.restore();
@@ -91,7 +76,7 @@ describe("Returning to the page in Firefox scenario", () => {
 
 describe("First visit scenario", () => {
     const preferences = createMidiPreferenceStore(createMemoryStorage().openStorage);
-    const { store, midi, actions } = openSession(preferences);
+    const { store, midi, actions } = openMidiSession(preferences);
 
     it("waits for the person to ask for MIDI", () => {
         actions.restore();
@@ -126,7 +111,7 @@ describe("First visit scenario", () => {
 
 describe("Returning to the page without a chosen port", () => {
     it("brings back the choices and waits for the person to ask for MIDI", () => {
-        const { store, midi, actions } = openSession(rememberChoices({ channel: 7 }));
+        const { store, midi, actions } = openMidiSession(rememberChoices({ channel: 7 }));
         actions.restore();
         assert.equal(store.getState().midi.channel, 7);
         assert.equal(midi.connections, 0);
