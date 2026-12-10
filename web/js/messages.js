@@ -12,7 +12,6 @@ export const MESSAGES = Object.freeze({
     "readout.sound.piano": "Piano",
     "readout.sound.synth": "Synth",
     "readout.sound.midi": "MIDI",
-    "readout.sound.withMidi": "{source}+MIDI",
     "readout.empty": "–",
 
     "controls.stepBack.legend": "Back",

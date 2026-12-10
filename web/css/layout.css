@@ -158,6 +158,15 @@ body:not([data-ready]) .rig {
     display: none !important;
 }
 
+[data-widest]::after {
+    content: attr(data-widest);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;

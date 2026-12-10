@@ -47,7 +47,8 @@ function writeValue(input, value) {
 
 /**
  * Gives the value displays of the faders the width of their widest value, so
- * the faders keep one length while the values change.
+ * the faders keep one length while the values change. The page reserves the
+ * width of the text in the `data-widest` attribute.
  * @param {HTMLOutputElement[]} outputs
  * @param {string} widestValue
  * @returns {void}

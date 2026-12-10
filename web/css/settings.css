@@ -188,14 +188,6 @@
     color: var(--ink-soft);
 }
 
-.field__value::after {
-    content: attr(data-widest);
-    display: block;
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-}
-
 .field__note {
     width: 0;
     min-width: 100%;

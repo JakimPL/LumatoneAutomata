@@ -1,8 +1,9 @@
 // @ts-check
 
-import { formatMessage, getMessage } from "../messages.js";
+import { getMessage } from "../messages.js";
 import { getNoteName, isPlayableNote } from "../music/noteNames.js";
 import { requireElement, showText } from "./dom.js";
+import { describeSound, listSoundNames } from "./soundWording.js";
 
 /** @typedef {import("../state/appState.js").AppState} AppState */
 /** @typedef {import("../state/store.js").Store<AppState>} AppStore */
@@ -11,22 +12,9 @@ const GENERATION_DIGITS = 4;
 const LIT_DIGITS = 3;
 
 /**
- * @param {AppState} state
- * @returns {string} Where the notes are heard: the built-in sound, MIDI or both.
- */
-function describeSound(state) {
-    const source = getMessage(state.soundSource === "piano" ? "readout.sound.piano" : "readout.sound.synth");
-    if (state.midi.portId === null) {
-        return source;
-    }
-    return state.midi.builtInSound
-        ? formatMessage("readout.sound.withMidi", { source })
-        : getMessage("readout.sound.midi");
-}
-
-/**
  * Keeps the panel display in step with the state: generation, number of lit
- * keys, note under the pointer and sound source.
+ * keys, note under the pointer and sound source. The sound cell keeps the
+ * width of its widest name.
  * @param {AppStore} store
  * @returns {void}
  */
@@ -52,6 +40,7 @@ export function attachReadout(store) {
         showText(sound, describeSound(state));
     }
 
+    sound.dataset.widest = listSoundNames().join("\n");
     store.subscribe(show);
     show(store.getState());
 }
