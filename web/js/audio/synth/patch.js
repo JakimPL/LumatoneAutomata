@@ -1,16 +1,6 @@
 // @ts-check
 
 /**
- * Frequency modulation of the tone by a sine at a fixed ratio of its pitch,
- * fading out after the attack; it gives bells and glassy tones their
- * shimmering, out-of-tune overtones.
- * @typedef {Object} FrequencyModulation
- * @property {number} ratio Modulator frequency as a multiple of the note's frequency.
- * @property {number} index Peak depth, as a multiple of the modulator frequency.
- * @property {number} fallSeconds Time constant of the depth's fall after the attack.
- */
-
-/**
  * A lowpass filter that opens at the attack and closes as the note rings,
  * tracking the pitch of the note.
  * @typedef {Object} FilterSweep
@@ -35,7 +25,6 @@
  * @typedef {Object} SynthPatch
  * @property {readonly number[]} harmonics Level of each harmonic, the fundamental at index 1.
  * @property {readonly number[]} unisonCents Detune of each oscillator; several oscillators make a fuller tone.
- * @property {FrequencyModulation | null} modulation
  * @property {FilterSweep} filter
  * @property {AmplitudeShape} amplitude
  * @property {number} gain Loudness of the patch next to the others.

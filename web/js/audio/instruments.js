@@ -1,6 +1,6 @@
 // @ts-check
 
-import { GLASS_PATCH, PLUCK_PATCH, SOFT_PLUCK_PATCH } from "./synth/patches.js";
+import { PLUCK_PATCH, SOFT_PLUCK_PATCH } from "./synth/patches.js";
 
 /** @typedef {import("../messages.js").MessageKey} MessageKey */
 /** @typedef {import("./synth/patch.js").SynthPatch} SynthPatch */
@@ -8,8 +8,7 @@ import { GLASS_PATCH, PLUCK_PATCH, SOFT_PLUCK_PATCH } from "./synth/patches.js";
 /** @typedef {"keys" | "plucked" | "mallets" | "synth"} InstrumentFamily */
 
 /**
- * @typedef {"piano" | "electric-piano" | "harp" | "nylon-guitar" | "koto" | "pizzicato" | "music-box" | "kalimba"
- *   | "vibraphone" | "marimba" | "celesta" | "pluck" | "soft-pluck" | "glass"} InstrumentId
+ * @typedef {"piano" | "harp" | "pizzicato" | "music-box" | "vibraphone" | "pluck" | "soft-pluck"} InstrumentId
  */
 
 /**
@@ -61,19 +60,12 @@ export const INSTRUMENT_FAMILIES = Object.freeze(["keys", "plucked", "mallets", 
 /** @type {readonly Instrument[]} */
 export const INSTRUMENTS = Object.freeze([
     sampled("piano", "instrument.piano", "keys"),
-    sampled("electric-piano", "instrument.electricPiano", "keys"),
     sampled("harp", "instrument.harp", "plucked"),
-    sampled("nylon-guitar", "instrument.nylonGuitar", "plucked"),
-    sampled("koto", "instrument.koto", "plucked"),
     sampled("pizzicato", "instrument.pizzicato", "plucked"),
     sampled("music-box", "instrument.musicBox", "mallets"),
-    sampled("kalimba", "instrument.kalimba", "mallets"),
     sampled("vibraphone", "instrument.vibraphone", "mallets"),
-    sampled("marimba", "instrument.marimba", "mallets"),
-    sampled("celesta", "instrument.celesta", "mallets"),
     synthesized("pluck", "instrument.pluck", PLUCK_PATCH),
     synthesized("soft-pluck", "instrument.softPluck", SOFT_PLUCK_PATCH),
-    synthesized("glass", "instrument.glass", GLASS_PATCH),
 ]);
 
 /** @type {readonly InstrumentId[]} */

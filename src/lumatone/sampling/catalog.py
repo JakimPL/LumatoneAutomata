@@ -23,16 +23,7 @@ INSTRUMENTS: Final = (
         slug="piano", program=0, longest_hold_seconds=4.0, shortest_hold_seconds=1.5, release_seconds=0.6
     ),
     SampledInstrument(
-        slug="electric-piano", program=4, longest_hold_seconds=3.0, shortest_hold_seconds=1.2, release_seconds=0.5
-    ),
-    SampledInstrument(
         slug="harp", program=46, longest_hold_seconds=2.5, shortest_hold_seconds=1.0, release_seconds=0.4
-    ),
-    SampledInstrument(
-        slug="nylon-guitar", program=24, longest_hold_seconds=2.5, shortest_hold_seconds=1.0, release_seconds=0.4
-    ),
-    SampledInstrument(
-        slug="koto", program=107, longest_hold_seconds=2.0, shortest_hold_seconds=0.8, release_seconds=0.4
     ),
     SampledInstrument(
         slug="pizzicato", program=45, longest_hold_seconds=0.8, shortest_hold_seconds=0.4, release_seconds=0.3
@@ -41,16 +32,7 @@ INSTRUMENTS: Final = (
         slug="music-box", program=10, longest_hold_seconds=2.0, shortest_hold_seconds=0.8, release_seconds=0.4
     ),
     SampledInstrument(
-        slug="kalimba", program=108, longest_hold_seconds=1.5, shortest_hold_seconds=0.6, release_seconds=0.3
-    ),
-    SampledInstrument(
         slug="vibraphone", program=11, longest_hold_seconds=2.5, shortest_hold_seconds=1.2, release_seconds=0.5
-    ),
-    SampledInstrument(
-        slug="marimba", program=12, longest_hold_seconds=1.0, shortest_hold_seconds=0.4, release_seconds=0.3
-    ),
-    SampledInstrument(
-        slug="celesta", program=8, longest_hold_seconds=1.6, shortest_hold_seconds=0.7, release_seconds=0.3
     ),
 )
 

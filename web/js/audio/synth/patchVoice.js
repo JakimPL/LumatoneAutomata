@@ -6,7 +6,6 @@ import { HIGHEST_FILTER_FREQUENCY, noteFrequency, readDecaySeconds } from "./pat
 /** @typedef {import("../voice.js").Voice} Voice */
 /** @typedef {import("./patch.js").SynthPatch} SynthPatch */
 /** @typedef {import("./patch.js").FilterSweep} FilterSweep */
-/** @typedef {import("./patch.js").FrequencyModulation} FrequencyModulation */
 
 /**
  * Where a voice sends its sound.
@@ -61,24 +60,6 @@ function createSweepingFilter(context, sweep, frequency, startTime) {
 }
 
 /**
- * @param {BaseAudioContext} context
- * @param {FrequencyModulation} modulation
- * @param {number} frequency Frequency of the note.
- * @param {number} startTime
- * @returns {{ modulator: OscillatorNode, depth: GainNode }} A running modulator whose depth fades after the attack.
- */
-function startModulator(context, modulation, frequency, startTime) {
-    const modulator = context.createOscillator();
-    modulator.frequency.value = frequency * modulation.ratio;
-    const depth = context.createGain();
-    depth.gain.setValueAtTime(modulation.index * frequency * modulation.ratio, startTime);
-    depth.gain.setTargetAtTime(0, startTime, modulation.fallSeconds);
-    modulator.connect(depth);
-    modulator.start(startTime);
-    return { modulator, depth };
-}
-
-/**
  * Starts one note of a synthesized sound.
  * @param {BaseAudioContext} context
  * @param {VoiceOutputs} outputs
@@ -108,20 +89,16 @@ export function startPatchVoice(context, outputs, patch, note, level, startTime)
     const filter = createSweepingFilter(context, patch.filter, frequency, startTime);
     filter.connect(envelope);
 
-    const modulation =
-        patch.modulation === null ? null : startModulator(context, patch.modulation, frequency, startTime);
-    const carriers = patch.unisonCents.map((detune) => {
-        const carrier = context.createOscillator();
-        carrier.setPeriodicWave(getWave(context, patch.harmonics));
-        carrier.frequency.value = frequency;
-        carrier.detune.value = detune;
-        modulation?.depth.connect(carrier.frequency);
-        carrier.connect(filter);
-        carrier.start(startTime);
-        return carrier;
+    const oscillators = patch.unisonCents.map((detune) => {
+        const oscillator = context.createOscillator();
+        oscillator.setPeriodicWave(getWave(context, patch.harmonics));
+        oscillator.frequency.value = frequency;
+        oscillator.detune.value = detune;
+        oscillator.connect(filter);
+        oscillator.start(startTime);
+        oscillator.stop(endTime);
+        return oscillator;
     });
 
-    const sources = modulation === null ? carriers : [...carriers, modulation.modulator];
-    sources.forEach((source) => source.stop(endTime));
-    return createVoice(envelope, sources, startTime);
+    return createVoice(envelope, oscillators, startTime);
 }

@@ -25,8 +25,8 @@ function loadStoredText(text) {
 describe("createSoundPreferenceStore", () => {
     it("reads back the saved instrument", () => {
         const preferences = createSoundPreferenceStore(createMemoryStorage().openStorage);
-        preferences.save("kalimba");
-        assert.equal(preferences.load(), "kalimba");
+        preferences.save("vibraphone");
+        assert.equal(preferences.load(), "vibraphone");
     });
 
     it("finds nothing on a first visit", () => {

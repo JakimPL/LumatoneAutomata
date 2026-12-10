@@ -46,7 +46,7 @@ describe("listSoundNames", () => {
     it("covers every name the display shows", () => {
         const { store, actions } = openMidiSession(createMidiPreferenceStore(createMemoryStorage().openStorage));
         const shown = [describeSound(store.getState())];
-        store.setState({ sound: { ...store.getState().sound, heard: "glass" } });
+        store.setState({ sound: { ...store.getState().sound, heard: "soft-pluck" } });
         shown.push(describeSound(store.getState()));
         actions.receivePorts("ready", { output: [SYNTHESIZER], input: [] });
         actions.selectPort("output", SYNTHESIZER.id);

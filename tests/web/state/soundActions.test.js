@@ -79,32 +79,32 @@ describe("Choosing instruments scenario", () => {
     });
 
     it("drops an instrument that arrives after the person picked another", async () => {
-        void actions.chooseInstrument("koto");
-        void actions.chooseInstrument("marimba");
-        await loads.finish("koto");
-        assert.deepEqual(readSound(), { chosen: "marimba", heard: "harp", loading: "marimba", progress: 0 });
-        await loads.finish("marimba");
-        assert.equal(readSound().heard, "marimba");
-        assert.deepEqual(audio.sounds.at(-1), createTaggedSound("marimba"));
+        void actions.chooseInstrument("music-box");
+        void actions.chooseInstrument("vibraphone");
+        await loads.finish("music-box");
+        assert.deepEqual(readSound(), { chosen: "vibraphone", heard: "harp", loading: "vibraphone", progress: 0 });
+        await loads.finish("vibraphone");
+        assert.equal(readSound().heard, "vibraphone");
+        assert.deepEqual(audio.sounds.at(-1), createTaggedSound("vibraphone"));
     });
 
     it("ignores progress of an instrument that is no longer loading", () => {
-        actions.receiveProgress("koto", 0.75);
+        actions.receiveProgress("music-box", 0.75);
         assert.equal(readSound().progress, 0);
     });
 
     it("returns to the instrument that plays when a download fails, and reports it", async () => {
-        void actions.chooseInstrument("vibraphone");
-        await loads.fail("vibraphone", new SampleLoadError("Could not reach vibraphone."));
-        assert.deepEqual(readSound(), { chosen: "marimba", heard: "marimba", loading: null, progress: 0 });
-        assert.deepEqual(failures, ["vibraphone"]);
+        void actions.chooseInstrument("pizzicato");
+        await loads.fail("pizzicato", new SampleLoadError("Could not reach vibraphone."));
+        assert.deepEqual(readSound(), { chosen: "vibraphone", heard: "vibraphone", loading: null, progress: 0 });
+        assert.deepEqual(failures, ["pizzicato"]);
     });
 
     it("starts the next visit with the last instrument that played", async () => {
         const nextVisit = openSoundSession(memory);
         void nextVisit.actions.restore();
-        await nextVisit.loads.finish("marimba");
-        assert.equal(nextVisit.store.getState().sound.heard, "marimba");
+        await nextVisit.loads.finish("vibraphone");
+        assert.equal(nextVisit.store.getState().sound.heard, "vibraphone");
     });
 });
 
