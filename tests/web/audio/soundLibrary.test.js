@@ -27,7 +27,7 @@ const SYNTHESIZED = Object.freeze({
 });
 
 /** @type {SampleSet} */
-const SAMPLE_SET = Object.freeze({ notes: [60], buffers: [], leadIns: [0], gain: 1 });
+const SAMPLE_SET = Object.freeze({ notes: [60], cents: [0], buffers: [], leadIns: [0], gain: 1 });
 
 /**
  * A recording loader whose downloads the test finishes or fails by hand.

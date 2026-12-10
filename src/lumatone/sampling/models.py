@@ -22,6 +22,7 @@ class SampleEntry(BaseModel):
 
     note: int
     file: str
+    cents: float
 
 
 class SampleManifest(BaseModel):

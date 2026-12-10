@@ -33,6 +33,8 @@ from lumatone.sampling.plan import (
 from lumatone.sampling.recordings import cut_from_onset, decode_recording, limit_length
 from lumatone.sampling.render import AudioFrames, open_synth, render_note, settle
 from lumatone.sampling.shaping import downmix, trim_tail
+from lumatone.sampling.tone import apply_tone_filter
+from lumatone.sampling.tuning import measure_cents
 
 logger = logging.getLogger(__name__)
 
@@ -84,13 +86,20 @@ def shape_recordings(recordings: list[AudioFrames]) -> tuple[list[AudioFrames], 
     return trimmed, playback_gain
 
 
-def write_samples(notes: list[int], recordings: list[AudioFrames], output_directory: Path) -> tuple[SampleEntry, ...]:
+def measure_tuning(notes: list[int], recordings: list[AudioFrames]) -> list[float]:
+    """Measures how far each recording lies from its note, in cents, so the player can correct it."""
+    return [round(measure_cents(recording, note, SAMPLE_RATE), 1) for note, recording in zip(notes, recordings, strict=True)]
+
+
+def write_samples(
+    notes: list[int], recordings: list[AudioFrames], cents: list[float], output_directory: Path
+) -> tuple[SampleEntry, ...]:
     """Encodes each recording into the output directory and returns the entries that index them."""
     entries: list[SampleEntry] = []
-    for note, recording in zip(notes, recordings, strict=True):
+    for note, recording, offset in zip(notes, recordings, cents, strict=True):
         file_name = SAMPLE_FILE_PATTERN.format(note=note)
         encode_mp3(recording, SAMPLE_RATE, MP3_QUALITY, output_directory / file_name)
-        entries.append(SampleEntry(note=note, file=file_name))
+        entries.append(SampleEntry(note=note, file=file_name, cents=offset))
     return tuple(entries)
 
 
@@ -104,14 +113,18 @@ def render_instrument(
     else:
         notes, raw = cut_recorded_notes(instrument, sources_directory)
         source = instrument.source
+    if instrument.tone_filter is not None:
+        raw = [apply_tone_filter(recording, instrument.tone_filter, SAMPLE_RATE) for recording in raw]
     recordings, playback_gain = shape_recordings(raw)
+    retune = isinstance(instrument, RecordedInstrument) and instrument.retune
+    cents = measure_tuning(notes, recordings) if retune else [0.0] * len(notes)
 
     output_directory = samples_directory / instrument.slug
     logger.info("Encoding MP3 files into %s", output_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
     for stale in output_directory.glob("*.mp3"):
         stale.unlink()
-    entries = write_samples(notes, recordings, output_directory)
+    entries = write_samples(notes, recordings, cents, output_directory)
 
     manifest = SampleManifest(
         source=source, sample_rate=SAMPLE_RATE, playback_gain=round(playback_gain, 3), samples=entries

@@ -10,6 +10,7 @@ import { connectVoice, createVoice } from "./voice.js";
  * Decoded recordings of an instrument, a few semitones apart.
  * @typedef {Object} SampleSet
  * @property {number[]} notes MIDI note of each recording.
+ * @property {number[]} cents How far each recording lies from its note, in cents; positive when sharp.
  * @property {AudioBuffer[]} buffers
  * @property {number[]} leadIns Seconds of quiet before each recording's attack.
  * @property {number} gain Gain that brings the recordings to the loudness of the other instruments.
@@ -19,7 +20,7 @@ import { connectVoice, createVoice } from "./voice.js";
  * @typedef {Object} SampleManifest
  * @property {number} sampleRate
  * @property {number} playbackGain
- * @property {{ note: number, file: string }[]} samples
+ * @property {{ note: number, file: string, cents: number }[]} samples
  */
 
 export class SampleLoadError extends Error {}
@@ -27,6 +28,7 @@ export class SampleLoadError extends Error {}
 const LARGEST_SHIFT_SEMITONES = 2;
 const LARGEST_EDGE_SHIFT_SEMITONES = 12;
 const SEMITONES_PER_OCTAVE = 12;
+const CENTS_PER_SEMITONE = 100;
 const ATTACK_THRESHOLD = 0.004;
 const ATTACK_MARGIN_SECONDS = 0.001;
 const LONGEST_LEAD_IN_SECONDS = 0.1;
@@ -48,6 +50,7 @@ export function parseSampleManifest(raw) {
             return {
                 note: readInteger(sample.note, `samples[${index}].note`, 0, 127),
                 file: readString(sample.file, `samples[${index}].file`),
+                cents: readNumber(sample.cents, `samples[${index}].cents`, -100, 100),
             };
         }),
     };
@@ -130,6 +133,7 @@ export async function loadSampleSet(manifestUrl, onProgress) {
     );
     return {
         notes: manifest.samples.map((sample) => sample.note),
+        cents: manifest.samples.map((sample) => sample.cents),
         buffers,
         leadIns: buffers.map(measureLeadIn),
         gain: manifest.playbackGain,
@@ -159,7 +163,7 @@ export function findNearestSample(samples, note) {
 }
 
 /**
- * Plays a recording, sped up or slowed down to reach the requested note.
+ * Plays a recording, sped up or slowed down to reach the requested note in tune.
  * @param {BaseAudioContext} context
  * @param {VoiceOutputs} outputs
  * @param {SampleSet} samples
@@ -173,7 +177,8 @@ export function findNearestSample(samples, note) {
 export function startSampleVoice(context, outputs, samples, sampleIndex, note, level, space, startTime) {
     const source = context.createBufferSource();
     source.buffer = samples.buffers[sampleIndex];
-    source.playbackRate.value = 2 ** ((note - samples.notes[sampleIndex]) / SEMITONES_PER_OCTAVE);
+    const shift = note - samples.notes[sampleIndex] - samples.cents[sampleIndex] / CENTS_PER_SEMITONE;
+    source.playbackRate.value = 2 ** (shift / SEMITONES_PER_OCTAVE);
     const envelope = context.createGain();
     envelope.gain.value = level * RECORDING_GAIN * samples.gain;
     source.connect(envelope);

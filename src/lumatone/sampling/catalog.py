@@ -2,16 +2,18 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from lumatone.sampling.sources import RecordedNote, iowa_pizzicato, iowa_vibraphone, vcsl_harp, vcsl_piano
+from lumatone.sampling.sources import RecordedNote, iowa_vibraphone, vcsl_harp, vcsl_piano
 
 IOWA_CREDIT: Final = "University of Iowa Musical Instrument Samples"
 VCSL_CREDIT: Final = "Versilian Community Sample Library (CC0)"
+PIZZICATO_TONE: Final = "volume=0.5,equalizer=f=250:t=q:w=1.2:g=-4,treble=g=6:f=3000"
+PIANO_TONE: Final = "volume=0.5,treble=g=-6:f=2500"
 
 
 class SoundFontInstrument(BaseModel):
     """A General MIDI preset the generator records, with key timing that suits how long its notes ring.
 
-    The hold shrinks from the lowest to the highest recorded note, since low notes ring longest.
+    The hold shrinks from the lowest to the highest recorded note, since low notes ring longest. An optional ffmpeg filter chain shapes the tone.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -22,12 +24,14 @@ class SoundFontInstrument(BaseModel):
     longest_hold_seconds: float
     shortest_hold_seconds: float
     release_seconds: float
+    tone_filter: str | None
 
 
 class RecordedInstrument(BaseModel):
     """An instrument built from downloaded recordings of single notes.
 
-    Each recording is cut to a length that shrinks from the lowest to the highest note, ending in a fade.
+    Each recording is cut to a length that shrinks from the lowest to the highest note, ending in a fade. An optional ffmpeg
+    filter chain shapes the tone, and recordings played out of tune can have their pitch measured so the player corrects it.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -39,6 +43,8 @@ class RecordedInstrument(BaseModel):
     longest_seconds: float
     shortest_seconds: float
     fade_seconds: float
+    tone_filter: str | None
+    retune: bool
 
 
 type Instrument = SoundFontInstrument | RecordedInstrument
@@ -52,6 +58,8 @@ INSTRUMENTS: Final[tuple[Instrument, ...]] = (
         longest_seconds=4.0,
         shortest_seconds=1.8,
         fade_seconds=0.6,
+        tone_filter=PIANO_TONE,
+        retune=False,
     ),
     RecordedInstrument(
         kind="recording",
@@ -61,15 +69,17 @@ INSTRUMENTS: Final[tuple[Instrument, ...]] = (
         longest_seconds=3.0,
         shortest_seconds=1.2,
         fade_seconds=0.4,
+        tone_filter=None,
+        retune=True,
     ),
-    RecordedInstrument(
-        kind="recording",
+    SoundFontInstrument(
+        kind="sound-font",
         slug="pizzicato",
-        source=IOWA_CREDIT,
-        notes=iowa_pizzicato(range(24, 100, 3)),
-        longest_seconds=1.4,
-        shortest_seconds=0.7,
-        fade_seconds=0.2,
+        program=45,
+        longest_hold_seconds=0.8,
+        shortest_hold_seconds=0.4,
+        release_seconds=0.3,
+        tone_filter=PIZZICATO_TONE,
     ),
     SoundFontInstrument(
         kind="sound-font",
@@ -78,6 +88,7 @@ INSTRUMENTS: Final[tuple[Instrument, ...]] = (
         longest_hold_seconds=2.0,
         shortest_hold_seconds=0.8,
         release_seconds=0.4,
+        tone_filter=None,
     ),
     RecordedInstrument(
         kind="recording",
@@ -87,6 +98,8 @@ INSTRUMENTS: Final[tuple[Instrument, ...]] = (
         longest_seconds=3.2,
         shortest_seconds=2.0,
         fade_seconds=0.6,
+        tone_filter=None,
+        retune=True,
     ),
 )
 

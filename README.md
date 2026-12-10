@@ -110,8 +110,8 @@ The recordings in `web/samples` come from three free sources, one folder per ins
 | Instrument | Source |
 |---|---|
 | Piano, Harp | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0) |
-| Pizzicato, Vibraphone | [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) |
-| Music box | Fluid (R3) General MIDI sound font |
+| Vibraphone | [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) |
+| Pizzicato, Music box | Fluid (R3) General MIDI sound font |
 
 To render them again you need FluidSynth, ffmpeg and the sound font. On Debian or Ubuntu:
 
@@ -120,7 +120,7 @@ sudo apt install fluidsynth ffmpeg fluid-soundfont-gm
 uv run python -m lumatone.sampling --sound-font /usr/share/sounds/sf2/FluidR3_GM.sf2 --source-directory sample-sources --output-directory web/samples
 ```
 
-The first run downloads about 220 MB of original recordings into `sample-sources`, which git ignores; later runs reuse them. Add `--instrument piano` (repeatable) to render only some instruments. The command writes the MP3 files and the `manifest.json` index the page reads.
+The first run downloads about 210 MB of original recordings into `sample-sources`, which git ignores; later runs reuse them. Add `--instrument piano` (repeatable) to render only some instruments. The command writes the MP3 files and the `manifest.json` index the page reads.
 
 ## Credits
 
