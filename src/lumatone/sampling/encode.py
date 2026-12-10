@@ -1,10 +1,10 @@
 import subprocess
 from pathlib import Path
 
-from lumatone.sampling.render import StereoFrames
+from lumatone.sampling.render import AudioFrames
 
 
-def encode_mp3(frames: StereoFrames, sample_rate: int, quality: int, destination: Path) -> None:
+def encode_mp3(frames: AudioFrames, sample_rate: int, quality: int, destination: Path) -> None:
     """Writes a recording as an MP3 file with ffmpeg. Quality follows the LAME variable-bitrate scale, where smaller numbers keep more detail."""
     subprocess.run(
         [

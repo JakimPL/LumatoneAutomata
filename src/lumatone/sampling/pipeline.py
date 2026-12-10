@@ -1,73 +1,91 @@
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 
 from tqdm import tqdm
 
+from lumatone.sampling.catalog import SampledInstrument
 from lumatone.sampling.encode import encode_mp3
 from lumatone.sampling.levels import scale_together
 from lumatone.sampling.models import SampleEntry, SampleManifest
 from lumatone.sampling.plan import (
     HIGHEST_NOTE,
-    LONGEST_HOLD_SECONDS,
     LOWEST_NOTE,
     MANIFEST_FILE_NAME,
     MP3_QUALITY,
     NOTE_STEP,
-    PIANO_PROGRAM,
-    RELEASE_SECONDS,
     SAMPLE_FILE_PATTERN,
     SAMPLE_RATE,
     SETTLE_SECONDS,
-    SHORTEST_HOLD_SECONDS,
     SYNTH_GAIN,
+    TAIL_FADE_SECONDS,
+    TAIL_THRESHOLD,
     TARGET_PEAK,
     VELOCITY,
     hold_seconds,
     list_sampled_notes,
 )
-from lumatone.sampling.render import StereoFrames, open_synth, render_note, settle
+from lumatone.sampling.render import AudioFrames, open_synth, render_note, settle
+from lumatone.sampling.shaping import downmix, trim_tail
 
 logger = logging.getLogger(__name__)
 
 
-def record_notes(sound_font: Path, notes: list[int]) -> list[StereoFrames]:
-    """Records every listed note from the sound font's piano, one after another on a single synthesizer."""
-    synth = open_synth(sound_font, PIANO_PROGRAM, SAMPLE_RATE, SYNTH_GAIN)
-    recordings: list[StereoFrames] = []
-    for note in tqdm(notes, desc="Recording", unit="note"):
-        held_for = hold_seconds(note, LOWEST_NOTE, HIGHEST_NOTE, LONGEST_HOLD_SECONDS, SHORTEST_HOLD_SECONDS)
-        recordings.append(render_note(synth, note, VELOCITY, held_for, RELEASE_SECONDS, SAMPLE_RATE))
+def record_notes(sound_font: Path, instrument: SampledInstrument, notes: list[int]) -> list[AudioFrames]:
+    """Records every listed note of one instrument, one after another on a single synthesizer."""
+    synth = open_synth(sound_font, instrument.program, SAMPLE_RATE, SYNTH_GAIN)
+    recordings: list[AudioFrames] = []
+    for note in tqdm(notes, desc=f"Recording {instrument.slug}", unit="note", leave=False):
+        held_for = hold_seconds(
+            note, LOWEST_NOTE, HIGHEST_NOTE, instrument.longest_hold_seconds, instrument.shortest_hold_seconds
+        )
+        recordings.append(render_note(synth, note, VELOCITY, held_for, instrument.release_seconds, SAMPLE_RATE))
         settle(synth, SETTLE_SECONDS, SAMPLE_RATE)
     synth.delete()
     return recordings
 
 
-def write_samples(notes: list[int], recordings: list[StereoFrames], output_directory: Path) -> tuple[SampleEntry, ...]:
+def shape_recordings(recordings: list[AudioFrames]) -> list[AudioFrames]:
+    """Turns raw recordings into light ones: a single channel, a common level, and no quiet tail."""
+    leveled = scale_together([downmix(recording) for recording in recordings], TARGET_PEAK)
+    return [trim_tail(recording, TAIL_THRESHOLD, TAIL_FADE_SECONDS, SAMPLE_RATE) for recording in leveled]
+
+
+def write_samples(notes: list[int], recordings: list[AudioFrames], output_directory: Path) -> tuple[SampleEntry, ...]:
     """Encodes each recording into the output directory and returns the entries that index them."""
     entries: list[SampleEntry] = []
-    for note, recording in tqdm(list(zip(notes, recordings, strict=True)), desc="Encoding", unit="file"):
+    for note, recording in zip(notes, recordings, strict=True):
         file_name = SAMPLE_FILE_PATTERN.format(note=note)
         encode_mp3(recording, SAMPLE_RATE, MP3_QUALITY, output_directory / file_name)
         entries.append(SampleEntry(note=note, file=file_name))
     return tuple(entries)
 
 
-def render_sample_set(sound_font: Path, output_directory: Path) -> SampleManifest:
-    """Renders the piano sample set the web page plays: MP3 recordings of evenly spaced notes plus a manifest that indexes them."""
+def render_instrument(sound_font: Path, instrument: SampledInstrument, samples_directory: Path) -> SampleManifest:
+    """Renders the sample set of one instrument into its own folder: MP3 recordings of evenly spaced notes plus a manifest that indexes them."""
     notes = list_sampled_notes(LOWEST_NOTE, HIGHEST_NOTE, NOTE_STEP)
+    output_directory = samples_directory / instrument.slug
 
-    logger.info("Recording %d piano notes from %s", len(notes), sound_font.name)
-    recordings = record_notes(sound_font, notes)
-
-    logger.info("Matching levels to a peak of %.2f", TARGET_PEAK)
-    leveled = scale_together(recordings, TARGET_PEAK)
+    logger.info("Recording %d notes of %s (program %d)", len(notes), instrument.slug, instrument.program)
+    recordings = shape_recordings(record_notes(sound_font, instrument, notes))
 
     logger.info("Encoding MP3 files into %s", output_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
-    entries = write_samples(notes, leveled, output_directory)
+    entries = write_samples(notes, recordings, output_directory)
 
-    manifest = SampleManifest(sound_font=sound_font.name, sample_rate=SAMPLE_RATE, samples=entries)
+    manifest = SampleManifest(
+        sound_font=sound_font.name, program=instrument.program, sample_rate=SAMPLE_RATE, samples=entries
+    )
     manifest_path = output_directory / MANIFEST_FILE_NAME
-    logger.info("Writing %s", manifest_path)
     manifest_path.write_text(manifest.model_dump_json(by_alias=True, indent=4) + "\n", encoding="utf-8")
     return manifest
+
+
+def render_instruments(
+    sound_font: Path, instruments: Sequence[SampledInstrument], samples_directory: Path
+) -> list[SampleManifest]:
+    """Renders the sample sets of the given instruments, one folder each."""
+    return [
+        render_instrument(sound_font, instrument, samples_directory)
+        for instrument in tqdm(instruments, desc="Instruments", unit="instrument")
+    ]

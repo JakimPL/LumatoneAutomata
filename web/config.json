@@ -18,7 +18,7 @@
     "randomDensity": 0.1,
     "tempo": 90,
     "arpeggio": 0.5,
-    "pianoManifest": "samples/manifest.json",
+    "pianoManifest": "samples/piano/manifest.json",
     "historyLimit": 1000,
     "startPattern": "random",
     "noteLabels": "auto",

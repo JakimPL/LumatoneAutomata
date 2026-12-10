@@ -2,17 +2,17 @@ from collections.abc import Sequence
 
 import numpy as np
 
-from lumatone.sampling.render import StereoFrames
+from lumatone.sampling.render import AudioFrames
 
 FULL_SCALE = float(np.iinfo(np.int16).max)
 
 
-def find_peak(recordings: Sequence[StereoFrames]) -> float:
+def find_peak(recordings: Sequence[AudioFrames]) -> float:
     """Returns the loudest instant across all recordings, as a fraction of full scale."""
     return max(float(np.abs(recording.astype(np.int32)).max()) for recording in recordings) / FULL_SCALE
 
 
-def scale_together(recordings: Sequence[StereoFrames], target_peak: float) -> list[StereoFrames]:
+def scale_together(recordings: Sequence[AudioFrames], target_peak: float) -> list[AudioFrames]:
     """Applies one common gain to all recordings so the loudest reaches the target peak and the balance between notes stays as the sound font designed it.
 
     Raises:

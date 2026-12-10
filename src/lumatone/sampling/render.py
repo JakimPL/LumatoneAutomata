@@ -5,7 +5,7 @@ import fluidsynth
 import numpy as np
 import numpy.typing as npt
 
-type StereoFrames = npt.NDArray[np.int16]
+type AudioFrames = npt.NDArray[np.int16]
 
 CHANNEL: Final = 0
 BANK: Final = 0
@@ -26,7 +26,7 @@ def open_synth(sound_font: Path, program: int, sample_rate: int, gain: float) ->
     return synth
 
 
-def read_frames(synth: fluidsynth.Synth, seconds: float, sample_rate: int) -> StereoFrames:
+def read_frames(synth: fluidsynth.Synth, seconds: float, sample_rate: int) -> AudioFrames:
     """Runs the synthesizer for a stretch of time and returns what it produced."""
     interleaved = np.asarray(synth.get_samples(round(seconds * sample_rate)), dtype=np.int16)
     # shape: (frame_count, 2)
@@ -40,8 +40,8 @@ def render_note(
     hold_seconds: float,
     release_seconds: float,
     sample_rate: int,
-) -> StereoFrames:
-    """Records one note the way a pianist plays it: struck, held, then released and left to fade."""
+) -> AudioFrames:
+    """Records one note: struck, held, then released and left to fade."""
     synth.noteon(CHANNEL, note, velocity)
     held = read_frames(synth, hold_seconds, sample_rate)
     synth.noteoff(CHANNEL, note)
