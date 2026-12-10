@@ -103,19 +103,27 @@ npm run typecheck    # TypeScript checks the JavaScript in web/js
 uv run mypy src      # type check of the sample generator
 ```
 
-## Piano samples
+## Instrument samples
 
-The recordings in `web/samples` come from the Acoustic Grand Piano of the Fluid (R3) General MIDI sound font. To render them again you need FluidSynth, ffmpeg and the sound font. On Debian or Ubuntu:
+The recordings in `web/samples` come from three free sources, one folder per instrument:
+
+| Instrument | Source |
+|---|---|
+| Piano, Harp | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0) |
+| Pizzicato, Vibraphone | [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) |
+| Music box | Fluid (R3) General MIDI sound font |
+
+To render them again you need FluidSynth, ffmpeg and the sound font. On Debian or Ubuntu:
 
 ```bash
 sudo apt install fluidsynth ffmpeg fluid-soundfont-gm
-uv run python -m lumatone.sampling --sound-font /usr/share/sounds/sf2/FluidR3_GM.sf2 --output-directory web/samples
+uv run python -m lumatone.sampling --sound-font /usr/share/sounds/sf2/FluidR3_GM.sf2 --source-directory sample-sources --output-directory web/samples
 ```
 
-The command writes the MP3 files and the `manifest.json` index the page reads.
+The first run downloads about 220 MB of original recordings into `sample-sources`, which git ignores; later runs reuse them. Add `--instrument piano` (repeatable) to render only some instruments. The command writes the MP3 files and the `manifest.json` index the page reads.
 
 ## Credits
 
-Fluid (R3) is Copyright © 2000-2002, 2008 Frank Wen and is released under the MIT license. The full notice is in [web/samples/NOTICE.md](web/samples/NOTICE.md).
+The sources of the recordings and their terms are listed in [web/samples/NOTICE.md](web/samples/NOTICE.md).
 
 Lumatone is a trademark of its owner. This project is an independent fan work and is not affiliated with it.

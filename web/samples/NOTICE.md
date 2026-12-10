@@ -1,6 +1,18 @@
-# Piano samples
+# Instrument samples
 
-The MP3 files in this folder are recordings of the Acoustic Grand Piano preset of the Fluid (R3) General MIDI sound font. They were rendered with FluidSynth by running `python -m lumatone.sampling`.
+The MP3 files in this folder were made by running `python -m lumatone.sampling`. Each folder holds one instrument, shortened, leveled and compressed from the sources below.
+
+## Piano and Harp
+
+Recordings of a Steinway B grand piano (sustain pedal down, middle velocity layer) and a concert harp (forte) from the Versilian Community Sample Library, <https://github.com/sgossner/VCSL>. The library is released under the Creative Commons CC0 1.0 Universal public domain dedication.
+
+## Pizzicato and Vibraphone
+
+Recordings of double bass, cello and violin pizzicato (fortissimo) and of a vibraphone (struck fortissimo and left to ring) from the University of Iowa Musical Instrument Samples, <https://theremin.music.uiowa.edu/MIS.html>, made at the University of Iowa Electronic Music Studios. The collection states that the recordings may be downloaded and used for any project without restrictions.
+
+## Music box
+
+Renders of the Music Box preset of the Fluid (R3) General MIDI sound font, made with FluidSynth.
 
 Fluid (R3) is Copyright © 2000-2002, 2008 Frank Wen and is released under the MIT license:
 
