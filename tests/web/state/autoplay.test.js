@@ -8,6 +8,7 @@ import { startAutoplay } from "../../../web/js/state/autoplay.js";
 import { createStore } from "../../../web/js/state/store.js";
 import { SMALL_FIELD, SMALL_FIELD_CENTER, readRawConfig } from "../fixtures.js";
 import { createRecordingAudioEngine } from "./fakeAudioEngine.js";
+import { createRecordingMidiOutput } from "./fakeMidiOutput.js";
 
 const BEAT_MILLISECONDS = 1000;
 
@@ -18,7 +19,7 @@ function openSession(rule) {
     const config = parseConfig({ ...readRawConfig(), rule, tempo: 60 });
     const store = createStore(createInitialState(config, SMALL_FIELD, Math.random));
     const audio = createRecordingAudioEngine();
-    const actions = createActions({ store, keyField: SMALL_FIELD, config, audioEngine: audio.engine, randomSource: Math.random });
+    const actions = createActions({ store, keyField: SMALL_FIELD, config, audioEngine: audio.engine, midiOutput: createRecordingMidiOutput(false).output, randomSource: Math.random });
     startAutoplay(store, actions);
     return { store, audio, actions };
 }

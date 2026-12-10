@@ -7,6 +7,7 @@ import { requireElement, showText } from "../dom.js";
 import { reportsError, showFieldError, showFieldNote, withdrawFieldError } from "./fieldNote.js";
 import { attachFocusRelease } from "./focusRelease.js";
 import { createHelpLine } from "./helpLine.js";
+import { createMidiField } from "./midiField.js";
 import { createRuleField } from "./ruleField.js";
 
 /** @typedef {import("../../keyfield/keyfield.js").KeyField} KeyField */
@@ -88,10 +89,19 @@ export function attachSettingsPanel({ store, actions, keyField }) {
     let shownSettings = null;
     /** @type {Int16Array | null} */
     let shownNoteValues = null;
+    /** @type {AppState["midi"] | null} */
+    let shownMidi = null;
 
     const ruleField = createRuleField({
         onRule: (rule) => actions.updateSettings({ rule }),
         onNote: () => helpLine.refresh(),
+    });
+    const midiField = createMidiField({
+        onConnect: actions.connectMidi,
+        onPort: actions.selectMidiPort,
+        onChannel: actions.setMidiChannel,
+        onBuiltInSound: actions.setBuiltInSound,
+        onOneNoteAtATime: actions.setOneNoteAtATime,
     });
     const helpLine = createHelpLine({
         fields,
@@ -153,6 +163,10 @@ export function attachSettingsPanel({ store, actions, keyField }) {
             shownSettings = state.settings;
             shownNoteValues = state.noteValues;
             showFields(state);
+        }
+        if (state.midi !== shownMidi) {
+            shownMidi = state.midi;
+            midiField.show(state.midi);
         }
         helpLine.refresh();
     }

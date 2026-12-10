@@ -1,12 +1,14 @@
 // @ts-check
 
 import { createAudioEngine } from "./audio/engine.js";
+import { createMidiOutput } from "./audio/midiOutput.js";
 import { SampleLoadError, loadPianoSamples } from "./audio/sampler.js";
 import { loadConfig } from "./config/loader.js";
 import { createKeyField } from "./keyfield/factory.js";
 import { createActions } from "./state/actions.js";
 import { createInitialState } from "./state/appState.js";
 import { startAutoplay } from "./state/autoplay.js";
+import { loadMidiPreferences } from "./state/midiPreferences.js";
 import { createStore } from "./state/store.js";
 import { attachCaseLayout } from "./view/caseLayout.js";
 import { attachControls } from "./view/controls.js";
@@ -26,6 +28,7 @@ import { createToast } from "./view/toast.js";
 /** @typedef {import("./view/projection.js").Projection} Projection */
 
 const CONFIG_URL = new URL("../config.json", import.meta.url);
+const SECONDS_PER_MINUTE = 60;
 
 /**
  * Fetches the piano recordings in the background and switches the sound to
@@ -59,9 +62,16 @@ async function start() {
     const config = await loadConfig(CONFIG_URL);
     const keyFieldDefinition = config.keyFields[config.activeKeyField];
     const keyField = createKeyField(keyFieldDefinition);
-    const store = createStore(createInitialState(config, keyField, Math.random));
+    const initialState = createInitialState(config, keyField, Math.random);
+    const midiPreferences = loadMidiPreferences();
+    const store = createStore({ ...initialState, midi: { ...initialState.midi, ...midiPreferences } });
     const audioEngine = createAudioEngine();
-    const actions = createActions({ store, keyField, config, audioEngine, randomSource: Math.random });
+    const midiOutput = createMidiOutput({
+        onPortsChange: (status, ports) => actions.receiveMidiPorts(status, ports),
+    });
+    midiOutput.setChannel(store.getState().midi.channel);
+    midiOutput.setOneNoteAtATime(store.getState().midi.oneNoteAtATime);
+    const actions = createActions({ store, keyField, config, audioEngine, midiOutput, randomSource: Math.random });
 
     applyMessages(document);
     const keybed = requireElement("keybed", HTMLElement);
@@ -107,6 +117,16 @@ async function start() {
         focusTempo: tempoEntry.focus,
     });
     startAutoplay(store, actions);
+
+    store.subscribe((state, previousState) => {
+        if (previousState.autoplayActive && !state.autoplayActive) {
+            midiOutput.releaseAll(SECONDS_PER_MINUTE / state.settings.tempo);
+        }
+    });
+    window.addEventListener("pagehide", () => midiOutput.releaseAll(0));
+    if (midiPreferences !== null && midiPreferences.portName !== null) {
+        actions.connectMidi();
+    }
 
     window.addEventListener("pointerdown", audioEngine.unlock, { capture: true });
     window.addEventListener("keydown", audioEngine.unlock, { capture: true });

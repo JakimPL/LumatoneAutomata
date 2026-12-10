@@ -43,6 +43,12 @@ On wide and tall screens the settings sit next to the instrument. On phones they
 
 The rule decides which keys are lit after each step. A key looks at its six neighbors: a lit key stays lit when the number of lit neighbors is in the first list, and a dark key lights up when it is in the second. In the settings each case appears as a button with a small picture; you can also type the rule as text, such as `3,4;2`.
 
+## MIDI output
+
+The page can also send its notes to a MIDI port, such as a hardware synthesizer, a software instrument or a DAW. Under Settings › MIDI output, press Find MIDI devices, choose a port and a channel, and decide whether the page plays its own sound as well. For a monophonic or duophonic synthesizer, tick One note at a time and set Arpeggio above 0: otherwise the synthesizer hears the whole chord held at once and keeps sounding only its lowest or last note. The choice is remembered.
+
+MIDI needs Chrome, Edge or Firefox. Browsers cannot create virtual ports, so use [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) on Windows or the IAC Driver on macOS to reach a DAW.
+
 ## Configuration
 
 `web/config.json` sets the starting values: the key field (`lumatone`, or a `rhombus` with a chosen number of rows and columns), rule, scale steps, note mapping, center note, tempo, arpeggio, random fill, starting pattern, note labels and key colors. The page checks the file when it loads. When a value is invalid, the page stays on its loading message and the browser console names the value.

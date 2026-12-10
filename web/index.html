@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/sheet.css">
 <link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/rule.css">
+<link rel="stylesheet" href="css/midi.css">
 <link rel="stylesheet" href="css/deck.css">
 </head>
 <body>
@@ -207,6 +208,29 @@
                 <input id="setting-arpeggio" name="arpeggio" type="range" min="0" max="1" step="0.05" aria-describedby="setting-arpeggio-note">
                 <p class="field__note" id="setting-arpeggio-note" data-message="settings.arpeggio.note"></p>
             </div>
+            <fieldset class="field field--midi">
+                <legend data-message="settings.midi.label"></legend>
+                <div class="field__pair field__pair--wide" id="setting-midi-controls">
+                    <label class="field__inline" for="setting-midi-port">
+                        <span data-message="settings.midi.port"></span>
+                        <select id="setting-midi-port" name="midi-port" aria-describedby="setting-midi-note"></select>
+                    </label>
+                    <label class="field__inline" for="setting-midi-channel">
+                        <span data-message="settings.midi.channel"></span>
+                        <select id="setting-midi-channel" name="midi-channel"></select>
+                    </label>
+                </div>
+                <label class="field__check" id="setting-midi-built-in-row" for="setting-midi-built-in">
+                    <input id="setting-midi-built-in" name="midi-built-in" type="checkbox">
+                    <span data-message="settings.midi.builtIn"></span>
+                </label>
+                <label class="field__check" id="setting-midi-one-note-row" for="setting-midi-one-note">
+                    <input id="setting-midi-one-note" name="midi-one-note" type="checkbox">
+                    <span data-message="settings.midi.oneNote"></span>
+                </label>
+                <p class="field__note" id="setting-midi-note"></p>
+                <button type="button" class="outline-button" id="setting-midi-connect" data-message="settings.midi.connect"></button>
+            </fieldset>
         </div>
         <footer class="settings__footer">
             <p class="settings__help" id="settings-help" aria-hidden="true"></p>

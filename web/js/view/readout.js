@@ -1,6 +1,6 @@
 // @ts-check
 
-import { getMessage } from "../messages.js";
+import { formatMessage, getMessage } from "../messages.js";
 import { getNoteName, isPlayableNote } from "../music/noteNames.js";
 import { requireElement, showText } from "./dom.js";
 
@@ -9,6 +9,20 @@ import { requireElement, showText } from "./dom.js";
 
 const GENERATION_DIGITS = 4;
 const LIT_DIGITS = 3;
+
+/**
+ * @param {AppState} state
+ * @returns {string} Where the notes are heard: the built-in sound, MIDI or both.
+ */
+function describeSound(state) {
+    const source = getMessage(state.soundSource === "piano" ? "readout.sound.piano" : "readout.sound.synth");
+    if (state.midi.portId === null) {
+        return source;
+    }
+    return state.midi.builtInSound
+        ? formatMessage("readout.sound.withMidi", { source })
+        : getMessage("readout.sound.midi");
+}
 
 /**
  * Keeps the panel display in step with the state: generation, number of lit
@@ -35,7 +49,7 @@ export function attachReadout(store) {
             key,
             hoveredNote !== null && isPlayableNote(hoveredNote) ? getNoteName(hoveredNote) : getMessage("readout.empty"),
         );
-        showText(sound, getMessage(state.soundSource === "piano" ? "readout.sound.piano" : "readout.sound.synth"));
+        showText(sound, describeSound(state));
     }
 
     store.subscribe(show);

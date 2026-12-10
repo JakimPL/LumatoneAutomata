@@ -7,6 +7,20 @@ const LIMITER_KNEE_DECIBELS = 6;
 const LIMITER_RATIO = 12;
 const LIMITER_ATTACK_SECONDS = 0.002;
 const LIMITER_RELEASE_SECONDS = 0.25;
+const VELOCITY_SCALE = 200;
+const HIGHEST_CHORD_VELOCITY = 100;
+
+/**
+ * Softens every note as chords grow, so loudness stays even.
+ * @param {number} noteCount
+ * @returns {number} MIDI velocity from 0 to 100.
+ */
+export function chordVelocity(noteCount) {
+    if (noteCount === 0) {
+        return 0;
+    }
+    return Math.max(1, Math.min(HIGHEST_CHORD_VELOCITY, Math.round(VELOCITY_SCALE / Math.sqrt(noteCount))));
+}
 
 /**
  * Gives the peak gain of each note of a chord. Notes of a chord add up in

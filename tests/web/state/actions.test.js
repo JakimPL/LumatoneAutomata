@@ -7,6 +7,7 @@ import { createInitialState } from "../../../web/js/state/appState.js";
 import { createStore } from "../../../web/js/state/store.js";
 import { SMALL_FIELD, SMALL_FIELD_CENTER, readRawConfig } from "../fixtures.js";
 import { createRecordingAudioEngine } from "./fakeAudioEngine.js";
+import { createRecordingMidiOutput } from "./fakeMidiOutput.js";
 
 /**
  * @param {import("../../../web/js/state/store.js").Store<import("../../../web/js/state/appState.js").AppState>} store
@@ -20,7 +21,7 @@ function openSession() {
     const config = parseConfig(readRawConfig());
     const store = createStore(createInitialState(config, SMALL_FIELD, Math.random));
     const audio = createRecordingAudioEngine();
-    const actions = createActions({ store, keyField: SMALL_FIELD, config, audioEngine: audio.engine, randomSource: Math.random });
+    const actions = createActions({ store, keyField: SMALL_FIELD, config, audioEngine: audio.engine, midiOutput: createRecordingMidiOutput(false).output, randomSource: Math.random });
     return { store, audio, actions };
 }
 
