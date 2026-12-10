@@ -13,7 +13,7 @@
         }
     },
     "rule": "3,4;2",
-    "intervals": [2, 2, 3, 2, 3],
+    "intervals": [3, 2, 3, 2, 2],
     "centerNote": 64,
     "randomDensity": 0.1,
     "tempo": 90,

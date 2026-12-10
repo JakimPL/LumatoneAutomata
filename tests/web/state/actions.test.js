@@ -151,6 +151,34 @@ describe("Playing keys from a MIDI controller scenario", () => {
     });
 });
 
+describe("Volume scenario", () => {
+    const { store, audio, actions } = openSession(WITHOUT_MIDI);
+
+    it("hands a new volume to the sound output", () => {
+        actions.setVolume(0.4);
+        assert.equal(store.getState().volume, 0.4);
+        assert.deepEqual(audio.volumes, [0.4]);
+    });
+
+    it("leaves the sound output alone when the volume stays the same", () => {
+        actions.setVolume(0.4);
+        assert.deepEqual(audio.volumes, [0.4]);
+    });
+
+    it("keeps the volume between silence and full", () => {
+        actions.setVolume(-1);
+        assert.equal(store.getState().volume, 0);
+        actions.setVolume(2);
+        assert.equal(store.getState().volume, 1);
+    });
+
+    it("keeps the volume when the settings go back to their defaults", () => {
+        actions.setVolume(0.5);
+        actions.resetSettings();
+        assert.equal(store.getState().volume, 0.5);
+    });
+});
+
 describe("Tempo scenario", () => {
     const { store, actions } = openSession(WITHOUT_MIDI);
 

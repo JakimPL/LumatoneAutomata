@@ -16,7 +16,6 @@ import { createMidiPreferenceStore } from "./state/midiPreferences.js";
 import { createStore } from "./state/store.js";
 import { attachCaseLayout } from "./view/caseLayout.js";
 import { attachControls } from "./view/controls.js";
-import { createCopier } from "./view/copyDialog.js";
 import { applyMessages, requireElement } from "./view/dom.js";
 import { createKeybedRenderer } from "./view/keybedRenderer.js";
 import { attachMidiPanel } from "./view/midi/midiPanel.js";
@@ -26,6 +25,8 @@ import { attachAdvancedSettings } from "./view/settings/advanced.js";
 import { createSettingsHost } from "./view/settings/host.js";
 import { attachSettingsPanel } from "./view/settings/panel.js";
 import { attachTempoEntry } from "./view/tempoEntry.js";
+import { attachVolumeDropDown } from "./view/volume/volumeDropDown.js";
+import { attachVolumeFaders } from "./view/volume/volumeFader.js";
 import { createToast } from "./view/toast.js";
 
 /** @typedef {import("./audio/engine.js").AudioEngine} AudioEngine */
@@ -130,12 +131,11 @@ async function start() {
     const midiPanel = attachMidiPanel({ store, midiActions });
     attachReadout(store);
     const tempoEntry = attachTempoEntry(store, actions);
+    attachVolumeFaders(store, actions);
+    attachVolumeDropDown();
     attachControls({
         store,
         actions,
-        keyField,
-        keyFieldDefinition,
-        copy: createCopier(showToast),
         showToast,
         openMidi: midiPanel.open,
         openSettings: settingsHost.open,

@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/rule.css">
     <link rel="stylesheet" href="css/midi.css">
     <link rel="stylesheet" href="css/deck.css">
+    <link rel="stylesheet" href="css/volume.css">
 </head>
 
 <body>
@@ -57,6 +58,33 @@
                         </dl>
                     </div>
 
+                    <div class="volume" id="volume-anchor">
+                        <div class="hints" aria-hidden="true"></div>
+                        <div class="volume__slot">
+                            <svg class="volume__icon" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z" />
+                            </svg>
+                            <input class="volume__fader" id="volume" type="range" min="0" step="1"
+                                data-message-label="controls.volume.label">
+                            <svg class="volume__icon" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M1.5 6h2.5l3.5-3v10l-3.5-3H1.5z" />
+                                <path d="M10.2 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.4a6.5 6.5 0 0 1 0 9.2" />
+                            </svg>
+                        </div>
+                        <button type="button" class="volume__toggle" id="volume-open" data-level="high"
+                            aria-haspopup="dialog" data-message-label="controls.volume.label">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3.5 9.5h3.5l5-4.5v14l-5-4.5H3.5z" />
+                                <path class="volume__wave-low" d="M15.2 9.2a4 4 0 0 1 0 5.6" />
+                                <path class="volume__wave-high" d="M17.8 6.6a7.7 7.7 0 0 1 0 10.8" />
+                                <path class="volume__mute" d="m16 9.5 5 5m0-5-5 5" />
+                            </svg>
+                        </button>
+                        <div class="legends legends--single" aria-hidden="true">
+                            <span data-message="controls.volume.legend"></span>
+                        </div>
+                    </div>
+
                     <div class="controls" id="controls">
                         <div class="control-group">
                             <div class="hints" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd></div>
@@ -83,7 +111,7 @@
                         </div>
 
                         <div class="control-group">
-                            <div class="hints" aria-hidden="true"><kbd>Space</kbd><kbd>P</kbd></div>
+                            <div class="hints" aria-hidden="true"><kbd>Space</kbd><kbd>A</kbd></div>
                             <div class="pill">
                                 <button type="button" class="cap-button" id="button-play" data-command="play"
                                     data-message-label="controls.play.label">
@@ -162,33 +190,6 @@
                             <div class="legends" aria-hidden="true">
                                 <span data-message="controls.randomize.legend"></span>
                                 <span data-message="controls.clear.legend"></span>
-                            </div>
-                        </div>
-
-                        <div class="control-group">
-                            <div class="hints" aria-hidden="true"><kbd>↵</kbd><kbd>C</kbd></div>
-                            <div class="pill">
-                                <button type="button" class="cap-button" id="button-copy-keys" data-command="copyKeys"
-                                    data-message-label="controls.copyKeys.label">
-                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                                        <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" />
-                                        <path
-                                            d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5" />
-                                    </svg>
-                                </button>
-                                <button type="button" class="cap-button" id="button-copy-setup" data-command="copySetup"
-                                    data-message-label="controls.copySetup.label">
-                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path
-                                            d="M9 4.5c-2 0-2.5 1-2.5 2.5v2.5c0 1.2-.6 2-2 2.5 1.4.5 2 1.3 2 2.5V17c0 1.5.5 2.5 2.5 2.5" />
-                                        <path
-                                            d="M15 4.5c2 0 2.5 1 2.5 2.5v2.5c0 1.2.6 2 2 2.5-1.4.5-2 1.3-2 2.5V17c0 1.5-.5 2.5-2.5 2.5" />
-                                    </svg>
-                                </button>
-                            </div>
-                            <div class="legends" aria-hidden="true">
-                                <span data-message="controls.copyKeys.legend"></span>
-                                <span data-message="controls.copySetup.legend"></span>
                             </div>
                         </div>
 
@@ -389,17 +390,18 @@
         </div>
     </dialog>
 
-    <dialog class="sheet" id="copy-dialog" aria-labelledby="copy-title">
-        <form method="dialog" class="sheet__form">
-            <header class="sheet__header">
-                <h2 id="copy-title" data-message="copy.dialog.title"></h2>
-            </header>
-            <p class="sheet__note" data-message="copy.dialog.note"></p>
-            <textarea class="sheet__text" id="copy-text" rows="7" readonly spellcheck="false"></textarea>
-            <footer class="sheet__footer sheet__footer--end">
-                <button type="submit" class="solid-button" data-message="copy.dialog.close"></button>
-            </footer>
-        </form>
+    <dialog class="sheet volume-sheet" id="volume-dialog" data-message-label="controls.volume.legend">
+        <div class="volume__slot volume-sheet__slot">
+            <svg class="volume__icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z" />
+            </svg>
+            <input class="volume__fader" id="volume-drop" type="range" min="0" step="1"
+                data-message-label="controls.volume.label">
+            <svg class="volume__icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M1.5 6h2.5l3.5-3v10l-3.5-3H1.5z" />
+                <path d="M10.2 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.4a6.5 6.5 0 0 1 0 9.2" />
+            </svg>
+        </div>
     </dialog>
 
     <p class="toast" id="toast" role="status" aria-live="polite"></p>

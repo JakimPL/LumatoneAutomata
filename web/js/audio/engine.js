@@ -27,9 +27,14 @@ import { startSynthVoice } from "./synth.js";
  *   Sounds one note at once at the loudness of a single-note chord and lets it fade after a short hold, leaving
  *   the notes of chords untouched. Returns the seconds until the note reaches the listener.
  * @property {(samples: PianoSamples) => void} usePiano Plays piano recordings from now on.
+ * @property {(volume: number) => void} setVolume
+ *   Sets the loudness of everything the page plays, from 0 for silence to 1 for full; the change glides briefly
+ *   so it makes no click.
  */
 
+export const FULL_VOLUME = 1;
 const MASTER_LEVEL = 0.5;
+const VOLUME_GLIDE_SECONDS = 0.02;
 const SCHEDULING_DELAY_SECONDS = 0.01;
 const SINGLE_NOTE_HOLD_SECONDS = 0.6;
 
@@ -42,26 +47,35 @@ function measureOutputDelay(context) {
 }
 
 /**
+ * @param {number} volume From 0 to 1.
+ * @returns {number} The gain of the master output; it grows with the square of the volume, the way loudness is heard.
+ */
+function readMasterLevel(volume) {
+    return MASTER_LEVEL * volume * volume;
+}
+
+/**
  * Creates the sound output. It plays piano recordings once they are supplied
  * and a built-in synthesizer until then, and for notes the recordings leave out.
  * @returns {AudioEngine}
  */
 export function createAudioEngine() {
-    /** @type {{ context: AudioContext, destination: AudioNode, clock: ClockLink } | null} */
+    /** @type {{ context: AudioContext, destination: GainNode, clock: ClockLink } | null} */
     let output = null;
+    let volume = FULL_VOLUME;
     /** @type {PianoSamples | null} */
     let piano = null;
     /** @type {{ voice: Voice, delaySeconds: number }[]} */
     let ringing = [];
 
     /**
-     * @returns {{ context: AudioContext, destination: AudioNode, clock: ClockLink }}
+     * @returns {{ context: AudioContext, destination: GainNode, clock: ClockLink }}
      */
     function openOutput() {
         if (output === null) {
             const context = new AudioContext();
             const master = context.createGain();
-            master.gain.value = MASTER_LEVEL;
+            master.gain.value = readMasterLevel(volume);
             master.connect(createPeakLimiter(context)).connect(context.destination);
             output = { context, destination: master, clock: createClockLink(context) };
         }
@@ -112,6 +126,13 @@ export function createAudioEngine() {
         },
         usePiano(samples) {
             piano = samples;
+        },
+        setVolume(nextVolume) {
+            volume = nextVolume;
+            if (output !== null) {
+                const { context, destination } = output;
+                destination.gain.setTargetAtTime(readMasterLevel(volume), context.currentTime, VOLUME_GLIDE_SECONDS);
+            }
         },
     };
 }

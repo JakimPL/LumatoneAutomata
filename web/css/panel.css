@@ -109,6 +109,10 @@
     grid-template-columns: auto;
 }
 
+.hints:empty {
+    height: 17px;
+}
+
 .hints kbd {
     min-width: 17px;
     height: 17px;

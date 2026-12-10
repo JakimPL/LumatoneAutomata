@@ -78,26 +78,6 @@
     background: rgba(0, 0, 0, 0.07);
 }
 
-.sheet__note {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.35;
-    color: var(--ink-soft);
-}
-
-.sheet__text {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid rgba(0, 0, 0, 0.35);
-    border-radius: 9px;
-    resize: none;
-    background: var(--field);
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 14px;
-    line-height: 1.35;
-}
-
 .text-button,
 .solid-button {
     height: 44px;

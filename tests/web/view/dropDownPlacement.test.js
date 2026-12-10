@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { placeDropDown } from "../../../../web/js/view/midi/dropDownPlacement.js";
+import { placeDropDown } from "../../../web/js/view/dropDownPlacement.js";
 
 const PANEL = { width: 320, height: 300 };
 const VIEWPORT = { width: 1400, height: 800 };

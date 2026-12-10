@@ -2,7 +2,7 @@
 
 import { requireElement, showText } from "../dom.js";
 import { createChannelPads } from "./channelPads.js";
-import { placeDropDown } from "./dropDownPlacement.js";
+import { placeDropDown } from "../dropDownPlacement.js";
 import { describeMidiNotice, listPortRows, readMidiLamp, readPortLamp } from "./midiWording.js";
 import { createPortList } from "./portList.js";
 

@@ -30,7 +30,7 @@ Upload the whole folder each time, the hidden `.htaccess` file included; the Fil
 | Right mouse button drag | Turn keys off |
 | Touch and drag | The first key touched flips, and the rest of the stroke follows it |
 | Space | Play the lit keys; each further press advances one generation and plays it |
-| P | Start or stop automatic playing |
+| A | Start or stop automatic playing |
 | Right arrow | Advance one generation silently |
 | Left arrow | Go back one generation |
 | R | Light keys at random |
@@ -39,8 +39,6 @@ Upload the whole folder each time, the hidden `.htaccess` file included; the Fil
 | T | Type a tempo (or click the number under − and +) |
 | M | Open the MIDI output and input |
 | S | Open the settings |
-| Enter | Copy the lit keys |
-| C | Copy the full setup as JSON |
 
 On wide and tall screens the options sit next to the instrument. They hold the rule, the scale steps, the note mapping, the share of keys Random lights, and the arpeggio. The More button opens the advanced settings. On phones the More button opens the options and the advanced settings together.
 

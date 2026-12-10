@@ -1,5 +1,6 @@
 // @ts-check
 
+import { FULL_VOLUME } from "../audio/engine.js";
 import { createRandomCells } from "../automaton/grid.js";
 import { computeNoteValues } from "../music/layout.js";
 
@@ -66,6 +67,7 @@ import { computeNoteValues } from "../music/layout.js";
  * @property {number | null} hoveredCell
  * @property {PlayedChord | null} chord The chord played most recently.
  * @property {SoundSource} soundSource
+ * @property {number} volume Loudness of the built-in sound, from 0 for silence to 1 for full.
  * @property {MidiState} midi
  */
 
@@ -110,6 +112,7 @@ export function createInitialState(config, keyField, randomSource) {
         hoveredCell: null,
         chord: null,
         soundSource: "synth",
+        volume: FULL_VOLUME,
         midi: {
             status: "idle",
             ports: { output: [], input: [] },

@@ -2,12 +2,9 @@
 
 import { staysDark } from "../automaton/grid.js";
 import { parseRule } from "../automaton/rules.js";
-import { formatMessage, getMessage } from "../messages.js";
-import { formatLitKeys, formatSetup } from "../setup/serialization.js";
+import { getMessage } from "../messages.js";
 import { requireElement } from "./dom.js";
 
-/** @typedef {import("../config/loader.js").KeyFieldDefinition} KeyFieldDefinition */
-/** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
 /** @typedef {import("../state/actions.js").Actions} Actions */
 /** @typedef {import("../state/appState.js").AppState} AppState */
 /** @typedef {import("../state/store.js").Store<AppState>} AppStore */
@@ -21,9 +18,7 @@ const COMMAND_BY_KEY = {
     arrowleft: "stepBack",
     r: "randomize",
     backspace: "clear",
-    enter: "copyKeys",
-    c: "copySetup",
-    p: "toggleAutoplay",
+    a: "toggleAutoplay",
     "-": "slower",
     "+": "faster",
     "=": "faster",
@@ -39,9 +34,6 @@ const REPEATABLE_COMMANDS = new Set(["slower", "faster"]);
  * @param {Object} dependencies
  * @param {AppStore} dependencies.store
  * @param {Actions} dependencies.actions
- * @param {KeyField} dependencies.keyField
- * @param {KeyFieldDefinition} dependencies.keyFieldDefinition
- * @param {(text: string, confirmation: string) => Promise<void>} dependencies.copy
  * @param {(text: string) => void} dependencies.showToast
  * @param {() => void} dependencies.openMidi
  * @param {() => void} dependencies.openSettings
@@ -51,9 +43,6 @@ const REPEATABLE_COMMANDS = new Set(["slower", "faster"]);
 export function attachControls({
     store,
     actions,
-    keyField,
-    keyFieldDefinition,
-    copy,
     showToast,
     openMidi,
     openSettings,
@@ -82,18 +71,6 @@ export function attachControls({
                 return;
             }
             actions.toggleAutoplay();
-        },
-        copyKeys() {
-            const { cells } = store.getState();
-            const count = cells.reduce((total, value) => total + value, 0);
-            void copy(formatLitKeys(keyField, cells), formatMessage("toast.keysCopied", { count }));
-        },
-        copySetup() {
-            const state = store.getState();
-            void copy(
-                formatSetup(keyFieldDefinition, keyField, state.settings, state.cells),
-                getMessage("toast.setupCopied"),
-            );
         },
     };
 

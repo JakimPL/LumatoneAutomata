@@ -6,6 +6,7 @@ import { arrangeChord, mergeUnisons } from "../music/chord.js";
 import { computeNoteValues } from "../music/layout.js";
 import { findKeysOfNote, isEveryKeyLit } from "../music/noteKeys.js";
 import { isPlayableNote } from "../music/noteNames.js";
+import { FULL_VOLUME } from "../audio/engine.js";
 import { chordNoteVelocity } from "../audio/loudness.js";
 import { createDefaultSettings } from "./appState.js";
 
@@ -36,6 +37,7 @@ import { createDefaultSettings } from "./appState.js";
  *   Acts on every key of the note as a click: lights them all, and sounds the note once, while any of them is dark;
  *   darkens them all when every one is lit already.
  * @property {(index: number | null) => void} hoverCell
+ * @property {(volume: number) => void} setVolume Adopts a loudness for the built-in sound, kept between 0 and 1.
  * @property {(changes: Partial<Settings>) => void} updateSettings
  * @property {() => void} resetSettings
  */
@@ -252,6 +254,13 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
         hoverCell(index) {
             if (store.getState().hoveredCell !== index) {
                 store.setState({ hoveredCell: index });
+            }
+        },
+        setVolume(requestedVolume) {
+            const volume = Math.max(0, Math.min(FULL_VOLUME, requestedVolume));
+            if (volume !== store.getState().volume) {
+                audioEngine.setVolume(volume);
+                store.setState({ volume });
             }
         },
         updateSettings(changes) {
