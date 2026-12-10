@@ -45,9 +45,14 @@ The rule decides which keys are lit after each step. A key looks at its six neig
 
 ## MIDI output
 
-The page can also send its notes to a MIDI port, such as a hardware synthesizer, a software instrument or a DAW. Under Settings › MIDI output, press Find MIDI devices, choose a port and a channel, and decide whether the page plays its own sound as well. For a monophonic or duophonic synthesizer, tick One note at a time and set Arpeggio above 0: otherwise the synthesizer hears the whole chord held at once and keeps sounding only its lowest or last note. The choice is remembered.
+The page can also send its notes to a MIDI port, such as a hardware synthesizer, a software instrument or a DAW. Under MIDI output in the settings, press Find MIDI devices, choose a port and a channel, and decide whether the page plays its own sound as well. For a monophonic or duophonic synthesizer, tick One note at a time and set Arpeggio above 0, so the notes follow each other. The page remembers these choices and finds the port again on the next visit.
 
-MIDI needs Chrome, Edge or Firefox. Browsers cannot create virtual ports, so use [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) on Windows or the IAC Driver on macOS to reach a DAW.
+MIDI works in Chrome, Edge and Firefox, on pages opened over https or at localhost.
+
+- Chrome and Edge ask for permission to control your MIDI devices. The page only sends notes.
+- Firefox first asks to install a small add-on that grants this site MIDI access. After you unplug a device and plug it back in, press Reconnect in the MIDI settings.
+
+To reach a DAW, send the notes to a virtual port: [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) on Windows, the IAC Driver on macOS, or Midi Through on Linux, connected to the DAW's input.
 
 ## Configuration
 

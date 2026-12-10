@@ -5,30 +5,36 @@
  * A MIDI output that records what it is asked to play.
  * @typedef {Object} RecordingMidiOutput
  * @property {MidiOutput} output
- * @property {Strike[][]} chords Every chord played, in order.
- * @property {number} releases How many times every held note was released.
+ * @property {{ strikes: Strike[], startsInSeconds: number, velocity: number }[]} chords Every chord played, in order.
+ * @property {number[]} notes Every single note played, in order.
+ * @property {number[]} releaseDelays The delay of every release of the held notes, in order.
  */
 
 /**
- * @param {boolean} active Whether the output reports a selected, open port.
+ * @param {boolean} active Whether the output reports a selected, connected port.
  * @returns {RecordingMidiOutput}
  */
 export function createRecordingMidiOutput(active) {
     /** @type {RecordingMidiOutput} */
     const recording = {
         chords: [],
-        releases: 0,
+        notes: [],
+        releaseDelays: [],
         output: {
             async connect() {},
             select() {},
+            reconnect() {},
             setChannel() {},
             setOneNoteAtATime() {},
-            playChord(strikes) {
-                recording.chords.push(strikes);
-                return 0;
+            playChord(strikes, startsInSeconds, velocity) {
+                recording.chords.push({ strikes, startsInSeconds, velocity });
+                return startsInSeconds;
             },
-            releaseAll() {
-                recording.releases += 1;
+            playNote(note) {
+                recording.notes.push(note);
+            },
+            releaseAll(delaySeconds) {
+                recording.releaseDelays.push(delaySeconds);
             },
             isActive() {
                 return active;

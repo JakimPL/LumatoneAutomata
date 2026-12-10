@@ -13,6 +13,8 @@ import { createRuleField } from "./ruleField.js";
 /** @typedef {import("../../keyfield/keyfield.js").KeyField} KeyField */
 /** @typedef {import("../../state/actions.js").Actions} Actions */
 /** @typedef {import("../../state/appState.js").AppState} AppState */
+/** @typedef {import("../../state/appState.js").MidiState} MidiState */
+/** @typedef {import("../../state/midiActions.js").MidiActions} MidiActions */
 /** @typedef {import("../../state/appState.js").Settings} Settings */
 /** @typedef {import("../../state/store.js").Store<AppState>} AppStore */
 /** @typedef {import("./rulePicker.js").RuleCase} RuleCase */
@@ -69,10 +71,11 @@ function describeMapping(noteValues) {
  * @param {Object} dependencies
  * @param {AppStore} dependencies.store
  * @param {Actions} dependencies.actions
+ * @param {MidiActions} dependencies.midiActions
  * @param {KeyField} dependencies.keyField
  * @returns {void}
  */
-export function attachSettingsPanel({ store, actions, keyField }) {
+export function attachSettingsPanel({ store, actions, midiActions, keyField }) {
     const form = requireElement("settings-form", HTMLFormElement);
     const fields = requireElement("settings-fields", HTMLElement);
     const intervalsInput = requireElement("setting-intervals", HTMLInputElement);
@@ -89,20 +92,16 @@ export function attachSettingsPanel({ store, actions, keyField }) {
     let shownSettings = null;
     /** @type {Int16Array | null} */
     let shownNoteValues = null;
-    /** @type {AppState["midi"] | null} */
+    /** @type {MidiState | null} */
     let shownMidi = null;
+    /** @type {number | null} */
+    let shownArpeggio = null;
 
     const ruleField = createRuleField({
         onRule: (rule) => actions.updateSettings({ rule }),
         onNote: () => helpLine.refresh(),
     });
-    const midiField = createMidiField({
-        onConnect: actions.connectMidi,
-        onPort: actions.selectMidiPort,
-        onChannel: actions.setMidiChannel,
-        onBuiltInSound: actions.setBuiltInSound,
-        onOneNoteAtATime: actions.setOneNoteAtATime,
-    });
+    const midiField = createMidiField(midiActions);
     const helpLine = createHelpLine({
         fields,
         output: requireElement("settings-help", HTMLElement),
@@ -164,9 +163,10 @@ export function attachSettingsPanel({ store, actions, keyField }) {
             shownNoteValues = state.noteValues;
             showFields(state);
         }
-        if (state.midi !== shownMidi) {
+        if (state.midi !== shownMidi || state.settings.arpeggio !== shownArpeggio) {
             shownMidi = state.midi;
-            midiField.show(state.midi);
+            shownArpeggio = state.settings.arpeggio;
+            midiField.show(state.midi, state.settings.arpeggio);
         }
         helpLine.refresh();
     }
@@ -177,6 +177,7 @@ export function attachSettingsPanel({ store, actions, keyField }) {
      */
     function showAfresh() {
         shownSettings = null;
+        shownMidi = null;
         show(store.getState());
     }
 

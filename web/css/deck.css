@@ -71,7 +71,7 @@
     gap: 4px;
 }
 
-.deck .field label:not(.field__inline),
+.deck .field label:not(.field__inline, .field__check),
 .deck .field > legend,
 .deck .rule__caption,
 .deck .rule__label {

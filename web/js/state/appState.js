@@ -20,6 +20,9 @@ import { computeNoteValues } from "../music/layout.js";
  * @property {number} channel MIDI channel from 0 to 15.
  * @property {boolean} builtInSound Whether the page plays the notes itself as well.
  * @property {boolean} oneNoteAtATime Whether each note ends as the next starts, for monophonic synthesizers.
+ * @property {string | null} unavailablePortId
+ *   Port that failed to open or take notes, for example because another program holds it; it is chosen again only
+ *   by the person.
  */
 
 /**
@@ -105,6 +108,7 @@ export function createInitialState(config, keyField, randomSource) {
             channel: 0,
             builtInSound: true,
             oneNoteAtATime: false,
+            unavailablePortId: null,
         },
     };
 }

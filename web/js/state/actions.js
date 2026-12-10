@@ -5,15 +5,11 @@ import { parseRule } from "../automaton/rules.js";
 import { arrangeChord, mergeUnisons } from "../music/chord.js";
 import { computeNoteValues } from "../music/layout.js";
 import { isPlayableNote } from "../music/noteNames.js";
-import { chordVelocity } from "../audio/loudness.js";
+import { chordNoteVelocity } from "../audio/loudness.js";
 import { createDefaultSettings } from "./appState.js";
-import { saveMidiPreferences } from "./midiPreferences.js";
 
 /** @typedef {import("../audio/engine.js").AudioEngine} AudioEngine */
 /** @typedef {import("../audio/midiOutput.js").MidiOutput} MidiOutput */
-/** @typedef {import("../audio/midiOutput.js").MidiPort} MidiPort */
-/** @typedef {import("../audio/midiOutput.js").MidiStatus} MidiStatus */
-/** @typedef {import("./appState.js").MidiState} MidiState */
 /** @typedef {import("../config/loader.js").AppConfig} AppConfig */
 /** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
 /** @typedef {import("./appState.js").AppState} AppState */
@@ -30,7 +26,7 @@ import { saveMidiPreferences } from "./midiPreferences.js";
  * @property {() => void} stepBack
  * @property {() => void} randomize
  * @property {() => void} clear
- * @property {() => void} toggleAutoplay
+ * @property {() => void} toggleAutoplay Starts or stops automatic playing; notes sent to MIDI end one beat after it stops.
  * @property {() => void} stopAutoplay
  * @property {(change: number) => void} changeTempo
  * @property {(tempo: number) => void} setTempo Adopts a tempo, kept within the playable range.
@@ -38,13 +34,6 @@ import { saveMidiPreferences } from "./midiPreferences.js";
  * @property {(index: number | null) => void} hoverCell
  * @property {(changes: Partial<Settings>) => void} updateSettings
  * @property {() => void} resetSettings
- * @property {() => void} connectMidi Asks the browser for access to MIDI devices.
- * @property {(status: MidiStatus, ports: MidiPort[]) => void} receiveMidiPorts
- *   Takes in a change of MIDI access or of the connected ports.
- * @property {(portId: string | null) => void} selectMidiPort
- * @property {(channel: number) => void} setMidiChannel
- * @property {(enabled: boolean) => void} setBuiltInSound
- * @property {(enabled: boolean) => void} setOneNoteAtATime
  */
 
 const MINIMUM_TEMPO = 30;
@@ -103,13 +92,23 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
     }
 
     /**
-     * @param {Partial<MidiState>} changes
+     * @param {AppState} state
+     * @returns {boolean} Whether the page plays the notes itself, which it does whenever no MIDI port takes them.
+     */
+    function playsBuiltInSound(state) {
+        return state.midi.builtInSound || !midiOutput.isActive();
+    }
+
+    /**
+     * Stops automatic playing and lets the notes sent to MIDI ring for one more beat.
      * @returns {void}
      */
-    function updateMidi(changes) {
-        const midi = { ...store.getState().midi, ...changes };
-        store.setState({ midi });
-        saveMidiPreferences(midi);
+    function stopAutoplay() {
+        const state = store.getState();
+        if (state.autoplayActive) {
+            midiOutput.releaseAll(SECONDS_PER_MINUTE / state.settings.tempo);
+            store.setState({ autoplayActive: false });
+        }
     }
 
     /**
@@ -128,13 +127,14 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
             state.settings.arpeggio * beatSeconds,
         );
         const strikes = mergeUnisons(keys);
+        const builtInSound = playsBuiltInSound(state);
+        const audioStartsInSeconds = audioEngine.playChord(builtInSound ? strikes : [], leadSeconds);
+        const velocity = chordNoteVelocity(state.midi.oneNoteAtATime ? 1 : Math.max(1, strikes.length));
         const midiStartsInSeconds = midiOutput.playChord(
             strikes,
-            leadSeconds,
-            chordVelocity(state.midi.oneNoteAtATime ? Math.min(1, strikes.length) : strikes.length),
+            builtInSound ? audioStartsInSeconds : leadSeconds,
+            velocity,
         );
-        const builtInSound = state.midi.builtInSound || !midiOutput.isActive();
-        const audioStartsInSeconds = audioEngine.playChord(builtInSound ? strikes : [], leadSeconds);
         return {
             cells: keys.map((key) => key.cell),
             delaysSeconds: keys.map((key) => key.delaySeconds),
@@ -189,11 +189,13 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
             });
         },
         toggleAutoplay() {
-            store.setState({ autoplayActive: !store.getState().autoplayActive });
+            if (store.getState().autoplayActive) {
+                stopAutoplay();
+            } else {
+                store.setState({ autoplayActive: true });
+            }
         },
-        stopAutoplay() {
-            store.setState({ autoplayActive: false });
-        },
+        stopAutoplay,
         changeTempo(change) {
             setTempo(store.getState().settings.tempo + change);
         },
@@ -211,7 +213,9 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
                 store.setState({ cells });
                 return;
             }
-            const startsInSeconds = audioEngine.playNote(note);
+            const builtInSound = playsBuiltInSound(state);
+            const startsInSeconds = builtInSound ? audioEngine.playNote(note) : 0;
+            midiOutput.playNote(note, startsInSeconds, chordNoteVelocity(1));
             store.setState({
                 cells,
                 chord: { cells: [index], delaysSeconds: [0], startsInSeconds, interrupts: false },
@@ -227,34 +231,6 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
         },
         resetSettings() {
             applySettings({ ...createDefaultSettings(config), tempo: store.getState().settings.tempo });
-        },
-        connectMidi() {
-            void midiOutput.connect();
-        },
-        receiveMidiPorts(status, ports) {
-            const { midi } = store.getState();
-            const match =
-                ports.find((port) => port.id === midi.portId) ?? ports.find((port) => port.name === midi.portName);
-            const portId = match === undefined ? null : match.id;
-            midiOutput.select(portId);
-            store.setState({ midi: { ...midi, status, ports, portId } });
-        },
-        selectMidiPort(portId) {
-            const port = store.getState().midi.ports.find((candidate) => candidate.id === portId);
-            const selectedId = port === undefined ? null : port.id;
-            midiOutput.select(selectedId);
-            updateMidi({ portId: selectedId, portName: port === undefined ? null : port.name });
-        },
-        setMidiChannel(channel) {
-            midiOutput.setChannel(channel);
-            updateMidi({ channel });
-        },
-        setBuiltInSound(enabled) {
-            updateMidi({ builtInSound: enabled });
-        },
-        setOneNoteAtATime(enabled) {
-            midiOutput.setOneNoteAtATime(enabled);
-            updateMidi({ oneNoteAtATime: enabled });
         },
     };
 }

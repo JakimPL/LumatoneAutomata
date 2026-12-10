@@ -95,7 +95,7 @@
     grid-area: arpeggio;
 }
 
-.field label:not(.field__inline),
+.field label:not(.field__inline, .field__check),
 .field > legend {
     padding: 0;
     font-size: 12px;

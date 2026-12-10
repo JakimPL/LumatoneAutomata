@@ -107,7 +107,10 @@ export function attachControls({
     window.addEventListener("keydown", (event) => {
         const command = COMMAND_BY_KEY[event.key.toLowerCase()];
         const target = event.target;
-        const typing = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+        const typing =
+            target instanceof HTMLInputElement ||
+            target instanceof HTMLTextAreaElement ||
+            target instanceof HTMLSelectElement;
         const pressingButton = target instanceof HTMLButtonElement && (event.key === " " || event.key === "Enter");
         if (
             command === undefined ||

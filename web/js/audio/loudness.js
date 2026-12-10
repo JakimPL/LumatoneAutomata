@@ -7,20 +7,7 @@ const LIMITER_KNEE_DECIBELS = 6;
 const LIMITER_RATIO = 12;
 const LIMITER_ATTACK_SECONDS = 0.002;
 const LIMITER_RELEASE_SECONDS = 0.25;
-const VELOCITY_SCALE = 200;
-const HIGHEST_CHORD_VELOCITY = 100;
-
-/**
- * Softens every note as chords grow, so loudness stays even.
- * @param {number} noteCount
- * @returns {number} MIDI velocity from 0 to 100.
- */
-export function chordVelocity(noteCount) {
-    if (noteCount === 0) {
-        return 0;
-    }
-    return Math.max(1, Math.min(HIGHEST_CHORD_VELOCITY, Math.round(VELOCITY_SCALE / Math.sqrt(noteCount))));
-}
+const SINGLE_NOTE_VELOCITY = 100;
 
 /**
  * Gives the peak gain of each note of a chord. Notes of a chord add up in
@@ -32,6 +19,17 @@ export function chordVelocity(noteCount) {
  */
 export function chordNoteLevel(noteCount) {
     return SINGLE_NOTE_LEVEL * noteCount ** ((CHORD_POWER_GROWTH - 1) / 2);
+}
+
+/**
+ * Gives the MIDI velocity of each note of a chord. It follows the same curve
+ * as the built-in sound: a synthesizer turns velocity into a gain close to
+ * its square, so the velocity falls with the square root of the note level.
+ * @param {number} noteCount Must be at least 1.
+ * @returns {number} MIDI velocity from 1 to 100.
+ */
+export function chordNoteVelocity(noteCount) {
+    return Math.max(1, Math.round(SINGLE_NOTE_VELOCITY * Math.sqrt(chordNoteLevel(noteCount) / chordNoteLevel(1))));
 }
 
 /**

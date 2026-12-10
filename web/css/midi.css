@@ -1,5 +1,6 @@
 .field--midi {
     grid-area: midi;
+    width: min(100%, 640px);
 }
 
 .settings [hidden] {
@@ -62,4 +63,14 @@
 .settings select:focus-visible {
     outline: 2px solid var(--lamp);
     outline-offset: 2px;
+}
+
+.deck .field__check {
+    min-height: 28px;
+    font-size: 12px;
+    color: var(--ink);
+}
+
+.deck .field select {
+    border-radius: 7px;
 }
