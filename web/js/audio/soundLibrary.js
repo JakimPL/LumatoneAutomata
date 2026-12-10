@@ -7,7 +7,7 @@
 
 /**
  * A sound ready to play: decoded recordings or a synthesizer patch.
- * @typedef {{ kind: "samples", samples: SampleSet } | { kind: "synth", patch: SynthPatch }} Sound
+ * @typedef {{ kind: "samples", samples: SampleSet, space: number } | { kind: "synth", patch: SynthPatch }} Sound
  */
 
 /**
@@ -44,7 +44,7 @@ export function createSoundLibrary({ samplesDirectory, loadSampleSet, onProgress
         }
         const manifestUrl = new URL(`${source.folder}/${MANIFEST_FILE_NAME}`, samplesDirectory);
         const samples = await loadSampleSet(manifestUrl, (fraction) => onProgress(id, fraction));
-        return { kind: "samples", samples };
+        return { kind: "samples", samples, space: source.space };
     }
 
     return {

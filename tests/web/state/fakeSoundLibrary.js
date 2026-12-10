@@ -16,7 +16,7 @@
  * @returns {Sound} A sound that tells which instrument it belongs to.
  */
 export function createTaggedSound(id) {
-    return { kind: "samples", samples: { notes: [], buffers: [], leadIns: [], gain: id.length } };
+    return { kind: "samples", samples: { notes: [], buffers: [], leadIns: [], gain: id.length }, space: 0 };
 }
 
 /**

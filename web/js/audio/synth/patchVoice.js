@@ -1,18 +1,12 @@
 // @ts-check
 
-import { createVoice } from "../voice.js";
+import { connectVoice, createVoice } from "../voice.js";
 import { HIGHEST_FILTER_FREQUENCY, noteFrequency, readDecaySeconds } from "./patch.js";
 
 /** @typedef {import("../voice.js").Voice} Voice */
+/** @typedef {import("../voice.js").VoiceOutputs} VoiceOutputs */
 /** @typedef {import("./patch.js").SynthPatch} SynthPatch */
 /** @typedef {import("./patch.js").FilterSweep} FilterSweep */
-
-/**
- * Where a voice sends its sound.
- * @typedef {Object} VoiceOutputs
- * @property {AudioNode} dry The direct sound.
- * @property {AudioNode} space The room reverb's input.
- */
 
 const RING_OUT_DECAYS = 2.5;
 const DECAY_TIME_CONSTANTS = 3;
@@ -79,12 +73,7 @@ export function startPatchVoice(context, outputs, patch, note, level, startTime)
     envelope.gain.setValueAtTime(0, startTime);
     envelope.gain.linearRampToValueAtTime(level * patch.gain, attackEnd);
     envelope.gain.setTargetAtTime(0, attackEnd, decaySeconds / DECAY_TIME_CONSTANTS);
-    envelope.connect(outputs.dry);
-    if (patch.space > 0) {
-        const send = context.createGain();
-        send.gain.value = patch.space;
-        envelope.connect(send).connect(outputs.space);
-    }
+    connectVoice(context, envelope, outputs, patch.space);
 
     const filter = createSweepingFilter(context, patch.filter, frequency, startTime);
     filter.connect(envelope);

@@ -15,7 +15,7 @@ const SAMPLED = Object.freeze({
     id: "harp",
     name: "instrument.harp",
     family: "plucked",
-    source: { kind: "samples", folder: "harp" },
+    source: { kind: "samples", folder: "harp", space: 0.25 },
 });
 
 /** @type {Instrument} */
@@ -72,7 +72,7 @@ describe("createSoundLibrary", () => {
         assert.equal(request.url.href, "https://example.test/samples/harp/manifest.json");
         request.onProgress(0.5);
         request.resolve(SAMPLE_SET);
-        assert.deepEqual(await pending, { kind: "samples", samples: SAMPLE_SET });
+        assert.deepEqual(await pending, { kind: "samples", samples: SAMPLE_SET, space: 0.25 });
         assert.deepEqual(loader.progress, [["harp", 0.5]]);
     });
 
@@ -92,6 +92,6 @@ describe("createSoundLibrary", () => {
         const retried = library.load(SAMPLED);
         assert.equal(loader.requests.length, 2);
         loader.requests[1].resolve(SAMPLE_SET);
-        assert.deepEqual(await retried, { kind: "samples", samples: SAMPLE_SET });
+        assert.deepEqual(await retried, { kind: "samples", samples: SAMPLE_SET, space: 0.25 });
     });
 });

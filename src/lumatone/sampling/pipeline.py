@@ -4,7 +4,8 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from lumatone.sampling.catalog import SampledInstrument
+from lumatone.sampling.catalog import Instrument, RecordedInstrument, SoundFontInstrument
+from lumatone.sampling.download import fetch_recordings
 from lumatone.sampling.encode import encode_mp3
 from lumatone.sampling.levels import level_to_loudness
 from lumatone.sampling.models import SampleEntry, SampleManifest
@@ -15,6 +16,8 @@ from lumatone.sampling.plan import (
     MANIFEST_FILE_NAME,
     MP3_QUALITY,
     NOTE_STEP,
+    ONSET_MARGIN_SECONDS,
+    ONSET_THRESHOLD,
     PEAK_CEILING,
     SAMPLE_FILE_PATTERN,
     SAMPLE_RATE,
@@ -27,14 +30,19 @@ from lumatone.sampling.plan import (
     hold_seconds,
     list_sampled_notes,
 )
+from lumatone.sampling.recordings import cut_from_onset, decode_recording, limit_length
 from lumatone.sampling.render import AudioFrames, open_synth, render_note, settle
 from lumatone.sampling.shaping import downmix, trim_tail
 
 logger = logging.getLogger(__name__)
 
+type NoteRecordings = tuple[list[int], list[AudioFrames]]
 
-def record_notes(sound_font: Path, instrument: SampledInstrument, notes: list[int]) -> list[AudioFrames]:
-    """Records every listed note of one instrument, one after another on a single synthesizer."""
+
+def record_sound_font_notes(sound_font: Path, instrument: SoundFontInstrument) -> NoteRecordings:
+    """Records evenly spaced notes of a sound font preset, one after another on a single synthesizer."""
+    notes = list_sampled_notes(LOWEST_NOTE, HIGHEST_NOTE, NOTE_STEP)
+    logger.info("Recording %d notes of %s (program %d)", len(notes), instrument.slug, instrument.program)
     synth = open_synth(sound_font, instrument.program, SAMPLE_RATE, SYNTH_GAIN)
     recordings: list[AudioFrames] = []
     for note in tqdm(notes, desc=f"Recording {instrument.slug}", unit="note", leave=False):
@@ -44,11 +52,25 @@ def record_notes(sound_font: Path, instrument: SampledInstrument, notes: list[in
         recordings.append(render_note(synth, note, VELOCITY, held_for, instrument.release_seconds, SAMPLE_RATE))
         settle(synth, SETTLE_SECONDS, SAMPLE_RATE)
     synth.delete()
-    return recordings
+    return notes, recordings
+
+
+def cut_recorded_notes(instrument: RecordedInstrument, sources_directory: Path) -> NoteRecordings:
+    """Downloads the recordings of an instrument when missing, then cuts each to start at its note and to last as long as its pitch calls for."""
+    paths = fetch_recordings(instrument.notes, sources_directory / instrument.slug)
+    notes = [recording.note for recording in instrument.notes]
+    lowest, highest = min(notes), max(notes)
+    logger.info("Cutting %d recordings of %s", len(notes), instrument.slug)
+    recordings: list[AudioFrames] = []
+    for note, path in tqdm(list(zip(notes, paths, strict=True)), desc=f"Cutting {instrument.slug}", leave=False):
+        started = cut_from_onset(decode_recording(path, SAMPLE_RATE), ONSET_THRESHOLD, ONSET_MARGIN_SECONDS, SAMPLE_RATE)
+        length = hold_seconds(note, lowest, highest, instrument.longest_seconds, instrument.shortest_seconds)
+        recordings.append(limit_length(started, length, instrument.fade_seconds, SAMPLE_RATE))
+    return notes, recordings
 
 
 def shape_recordings(recordings: list[AudioFrames]) -> tuple[list[AudioFrames], float]:
-    """Turns raw recordings into light ones: a single channel, the loudness of the piano recordings, and no quiet tail.
+    """Turns raw recordings into light ones: a single channel, the loudness of the other instruments, and no quiet tail.
 
     Returns the shaped recordings and the gain the player applies to reach the target loudness.
     """
@@ -72,24 +94,27 @@ def write_samples(notes: list[int], recordings: list[AudioFrames], output_direct
     return tuple(entries)
 
 
-def render_instrument(sound_font: Path, instrument: SampledInstrument, samples_directory: Path) -> SampleManifest:
-    """Renders the sample set of one instrument into its own folder: MP3 recordings of evenly spaced notes plus a manifest that indexes them."""
-    notes = list_sampled_notes(LOWEST_NOTE, HIGHEST_NOTE, NOTE_STEP)
+def render_instrument(
+    sound_font: Path, sources_directory: Path, instrument: Instrument, samples_directory: Path
+) -> SampleManifest:
+    """Renders the sample set of one instrument into its own folder: MP3 recordings of spaced notes plus a manifest that indexes them."""
+    if isinstance(instrument, SoundFontInstrument):
+        notes, raw = record_sound_font_notes(sound_font, instrument)
+        source = f"{sound_font.name}, program {instrument.program}"
+    else:
+        notes, raw = cut_recorded_notes(instrument, sources_directory)
+        source = instrument.source
+    recordings, playback_gain = shape_recordings(raw)
+
     output_directory = samples_directory / instrument.slug
-
-    logger.info("Recording %d notes of %s (program %d)", len(notes), instrument.slug, instrument.program)
-    recordings, playback_gain = shape_recordings(record_notes(sound_font, instrument, notes))
-
     logger.info("Encoding MP3 files into %s", output_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
+    for stale in output_directory.glob("*.mp3"):
+        stale.unlink()
     entries = write_samples(notes, recordings, output_directory)
 
     manifest = SampleManifest(
-        sound_font=sound_font.name,
-        program=instrument.program,
-        sample_rate=SAMPLE_RATE,
-        playback_gain=round(playback_gain, 3),
-        samples=entries,
+        source=source, sample_rate=SAMPLE_RATE, playback_gain=round(playback_gain, 3), samples=entries
     )
     manifest_path = output_directory / MANIFEST_FILE_NAME
     manifest_path.write_text(manifest.model_dump_json(by_alias=True, indent=4) + "\n", encoding="utf-8")
@@ -97,10 +122,10 @@ def render_instrument(sound_font: Path, instrument: SampledInstrument, samples_d
 
 
 def render_instruments(
-    sound_font: Path, instruments: Sequence[SampledInstrument], samples_directory: Path
+    sound_font: Path, sources_directory: Path, instruments: Sequence[Instrument], samples_directory: Path
 ) -> list[SampleManifest]:
     """Renders the sample sets of the given instruments, one folder each."""
     return [
-        render_instrument(sound_font, instrument, samples_directory)
+        render_instrument(sound_font, sources_directory, instrument, samples_directory)
         for instrument in tqdm(instruments, desc="Instruments", unit="instrument")
     ]

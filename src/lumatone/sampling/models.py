@@ -10,6 +10,7 @@ class RenderArguments(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     sound_font: FilePath
+    source_directory: Path
     output_directory: Path
     instruments: tuple[str, ...]
 
@@ -28,8 +29,7 @@ class SampleManifest(BaseModel):
 
     model_config = ConfigDict(frozen=True, alias_generator=to_camel, populate_by_name=True)
 
-    sound_font: str
-    program: int
+    source: str
     sample_rate: int
     playback_gain: float
     samples: tuple[SampleEntry, ...]

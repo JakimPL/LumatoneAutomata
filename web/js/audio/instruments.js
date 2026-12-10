@@ -16,6 +16,7 @@ import { PLUCK_PATCH, SOFT_PLUCK_PATCH } from "./synth/patches.js";
  * @typedef {Object} SampledSource
  * @property {"samples"} kind
  * @property {string} folder Folder name inside the samples directory; it holds a manifest.json.
+ * @property {number} space Share of the sound sent to the room reverb, from 0 to 1; dry studio recordings take more.
  */
 
 /**
@@ -38,10 +39,11 @@ import { PLUCK_PATCH, SOFT_PLUCK_PATCH } from "./synth/patches.js";
  * @param {InstrumentId} id
  * @param {MessageKey} name
  * @param {InstrumentFamily} family
+ * @param {number} space Share of the sound sent to the room reverb, from 0 to 1.
  * @returns {Instrument} An instrument recorded into the folder named after it.
  */
-function sampled(id, name, family) {
-    return { id, name, family, source: { kind: "samples", folder: id } };
+function sampled(id, name, family, space) {
+    return { id, name, family, source: { kind: "samples", folder: id, space } };
 }
 
 /**
@@ -59,11 +61,11 @@ export const INSTRUMENT_FAMILIES = Object.freeze(["keys", "plucked", "mallets", 
 
 /** @type {readonly Instrument[]} */
 export const INSTRUMENTS = Object.freeze([
-    sampled("piano", "instrument.piano", "keys"),
-    sampled("harp", "instrument.harp", "plucked"),
-    sampled("pizzicato", "instrument.pizzicato", "plucked"),
-    sampled("music-box", "instrument.musicBox", "mallets"),
-    sampled("vibraphone", "instrument.vibraphone", "mallets"),
+    sampled("piano", "instrument.piano", "keys", 0.2),
+    sampled("harp", "instrument.harp", "plucked", 0.25),
+    sampled("pizzicato", "instrument.pizzicato", "plucked", 0.35),
+    sampled("music-box", "instrument.musicBox", "mallets", 0),
+    sampled("vibraphone", "instrument.vibraphone", "mallets", 0.3),
     synthesized("pluck", "instrument.pluck", PLUCK_PATCH),
     synthesized("soft-pluck", "instrument.softPluck", SOFT_PLUCK_PATCH),
 ]);

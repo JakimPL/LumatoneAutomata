@@ -9,7 +9,7 @@ import { startPatchVoice } from "./synth/patchVoice.js";
 
 /** @typedef {import("./clockLink.js").ClockLink} ClockLink */
 /** @typedef {import("./soundLibrary.js").Sound} Sound */
-/** @typedef {import("./synth/patchVoice.js").VoiceOutputs} VoiceOutputs */
+/** @typedef {import("./voice.js").VoiceOutputs} VoiceOutputs */
 /** @typedef {import("./voice.js").Voice} Voice */
 
 /**
@@ -114,7 +114,7 @@ export function createAudioEngine() {
         const sampleIndex = findNearestSample(sound.samples, note);
         return sampleIndex === null
             ? startPatchVoice(context, outputs, STRUCK_STRING_PATCH, note, level, startTime)
-            : startSampleVoice(context, outputs.dry, sound.samples, sampleIndex, note, level, startTime);
+            : startSampleVoice(context, outputs, sound.samples, sampleIndex, note, level, sound.space, startTime);
     }
 
     return {

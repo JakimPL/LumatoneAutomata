@@ -13,9 +13,15 @@ def read_arguments() -> RenderArguments:
     """Reads and validates the command line."""
     parser = argparse.ArgumentParser(
         prog="python -m lumatone.sampling",
-        description="Render the instrument samples the web page plays from a General MIDI sound font.",
+        description="Render the instrument samples the web page plays from a General MIDI sound font and downloaded recordings.",
     )
     parser.add_argument("--sound-font", type=Path, required=True, help="Path to the .sf2 sound font file.")
+    parser.add_argument(
+        "--source-directory",
+        type=Path,
+        required=True,
+        help="Directory that keeps the downloaded recordings between runs, one folder per instrument.",
+    )
     parser.add_argument(
         "--output-directory",
         type=Path,
@@ -38,7 +44,9 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     arguments = read_arguments()
     instruments = [instrument for instrument in INSTRUMENTS if instrument.slug in arguments.instruments]
-    manifests = render_instruments(arguments.sound_font, instruments, arguments.output_directory)
+    manifests = render_instruments(
+        arguments.sound_font, arguments.source_directory, instruments, arguments.output_directory
+    )
     logger.info("Rendered %d instruments", len(manifests))
 
 

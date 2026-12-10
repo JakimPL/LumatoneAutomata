@@ -1,9 +1,10 @@
 // @ts-check
 
 import { readInteger, readList, readNumber, readObject, readString } from "../validation/readers.js";
-import { createVoice } from "./voice.js";
+import { connectVoice, createVoice } from "./voice.js";
 
 /** @typedef {import("./voice.js").Voice} Voice */
+/** @typedef {import("./voice.js").VoiceOutputs} VoiceOutputs */
 
 /**
  * Decoded recordings of an instrument, a few semitones apart.
@@ -24,6 +25,7 @@ import { createVoice } from "./voice.js";
 export class SampleLoadError extends Error {}
 
 const LARGEST_SHIFT_SEMITONES = 2;
+const LARGEST_EDGE_SHIFT_SEMITONES = 12;
 const SEMITONES_PER_OCTAVE = 12;
 const ATTACK_THRESHOLD = 0.004;
 const ATTACK_MARGIN_SECONDS = 0.001;
@@ -135,13 +137,16 @@ export async function loadSampleSet(manifestUrl, onProgress) {
 }
 
 /**
+ * Finds the recording that plays a note. Between the lowest and the highest
+ * recording a note shifts the pitch of its neighbor by a few semitones;
+ * beyond them the outermost recording reaches up to an octave further.
  * @param {SampleSet} samples
  * @param {number} note MIDI note.
  * @returns {number | null} Index of the recording closest in pitch, when one lies within reach.
  */
 export function findNearestSample(samples, note) {
     let nearestIndex = null;
-    let nearestDistance = LARGEST_SHIFT_SEMITONES;
+    let nearestDistance = Number.POSITIVE_INFINITY;
     samples.notes.forEach((sampledNote, index) => {
         const distance = Math.abs(sampledNote - note);
         if (distance <= nearestDistance) {
@@ -149,27 +154,30 @@ export function findNearestSample(samples, note) {
             nearestIndex = index;
         }
     });
-    return nearestIndex;
+    const outside = note < Math.min(...samples.notes) || note > Math.max(...samples.notes);
+    return nearestDistance <= (outside ? LARGEST_EDGE_SHIFT_SEMITONES : LARGEST_SHIFT_SEMITONES) ? nearestIndex : null;
 }
 
 /**
  * Plays a recording, sped up or slowed down to reach the requested note.
  * @param {BaseAudioContext} context
- * @param {AudioNode} destination
+ * @param {VoiceOutputs} outputs
  * @param {SampleSet} samples
  * @param {number} sampleIndex
  * @param {number} note MIDI note.
  * @param {number} level Gain applied to the recording.
+ * @param {number} space Share of the sound sent to the room reverb, from 0 to 1.
  * @param {number} startTime
  * @returns {Voice}
  */
-export function startSampleVoice(context, destination, samples, sampleIndex, note, level, startTime) {
+export function startSampleVoice(context, outputs, samples, sampleIndex, note, level, space, startTime) {
     const source = context.createBufferSource();
     source.buffer = samples.buffers[sampleIndex];
     source.playbackRate.value = 2 ** ((note - samples.notes[sampleIndex]) / SEMITONES_PER_OCTAVE);
     const envelope = context.createGain();
     envelope.gain.value = level * RECORDING_GAIN * samples.gain;
-    source.connect(envelope).connect(destination);
+    source.connect(envelope);
+    connectVoice(context, envelope, outputs, space);
     source.start(startTime, samples.leadIns[sampleIndex]);
     return createVoice(envelope, [source], startTime);
 }

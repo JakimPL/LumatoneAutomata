@@ -22,7 +22,17 @@ describe("findNearestSample", () => {
         assert.equal(findNearestSample(samples, 50), 1);
     });
 
-    it("finds nothing far outside the sampled range", () => {
-        assert.equal(findNearestSample(samples, 100), null);
+    it("reaches up to an octave beyond the outermost recordings", () => {
+        assert.equal(findNearestSample(samples, 66), 2);
+        assert.equal(findNearestSample(samples, 36), 0);
+    });
+
+    it("finds nothing further than an octave outside the sampled range", () => {
+        assert.equal(findNearestSample(samples, 67), null);
+        assert.equal(findNearestSample(samples, 35), null);
+    });
+
+    it("finds nothing inside a wide gap between recordings", () => {
+        assert.equal(findNearestSample({ ...samples, notes: [48, 60] }, 54), null);
     });
 });
