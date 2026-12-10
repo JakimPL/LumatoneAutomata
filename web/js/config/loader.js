@@ -1,5 +1,6 @@
 // @ts-check
 
+import { INSTRUMENT_IDS } from "../audio/instruments.js";
 import {
     DataFormatError,
     readChoice,
@@ -26,6 +27,8 @@ import {
 
 /** @typedef {LumatoneFieldDefinition | RhombusFieldDefinition} KeyFieldDefinition */
 
+/** @typedef {import("../audio/instruments.js").InstrumentId} InstrumentId */
+
 /** @typedef {"random" | "empty"} StartPattern */
 
 /** @typedef {"auto" | "always" | "never"} NoteLabelMode */
@@ -40,7 +43,10 @@ import {
  * @property {number} randomDensity
  * @property {number} tempo
  * @property {number} arpeggio Share of the beat a chord's notes spread over, from 0 to 1.
- * @property {string} pianoManifest Location of the piano sample index, relative to the configuration file.
+ * @property {string} samplesDirectory
+ *   Folder of the recordings, relative to the configuration file and ending with a slash; it holds one folder per
+ *   sampled instrument.
+ * @property {InstrumentId} instrument The sound a first visit starts with.
  * @property {number} historyLimit
  * @property {StartPattern} startPattern
  * @property {NoteLabelMode} noteLabels
@@ -91,6 +97,19 @@ function readKeyFieldDefinition(value, path) {
 }
 
 /**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {string} A relative folder location that ends with a slash.
+ */
+function readDirectory(value, path) {
+    const text = readString(value, path);
+    if (!text.endsWith("/")) {
+        throw new DataFormatError(`${path} must end with a slash.`);
+    }
+    return text;
+}
+
+/**
  * Validates the contents of the configuration file.
  * @param {unknown} raw
  * @returns {AppConfig}
@@ -129,7 +148,8 @@ export function parseConfig(raw) {
         randomDensity: readNumber(source.randomDensity, "randomDensity", 0, 1),
         tempo: readInteger(source.tempo, "tempo", 30, 300),
         arpeggio: readNumber(source.arpeggio, "arpeggio", 0, 1),
-        pianoManifest: readString(source.pianoManifest, "pianoManifest"),
+        samplesDirectory: readDirectory(source.samplesDirectory, "samplesDirectory"),
+        instrument: readChoice(source.instrument, "instrument", INSTRUMENT_IDS),
         historyLimit: readInteger(source.historyLimit, "historyLimit", 1, 100000),
         startPattern: readChoice(source.startPattern, "startPattern", START_PATTERNS),
         noteLabels: readChoice(source.noteLabels, "noteLabels", NOTE_LABEL_MODES),

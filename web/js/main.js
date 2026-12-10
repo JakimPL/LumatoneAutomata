@@ -1,7 +1,9 @@
 // @ts-check
 
 import { createAudioEngine } from "./audio/engine.js";
-import { SampleLoadError, loadPianoSamples } from "./audio/sampler.js";
+import { getInstrument } from "./audio/instruments.js";
+import { SampleLoadError, loadSampleSet } from "./audio/sampler.js";
+import { createSoundLibrary } from "./audio/soundLibrary.js";
 import { loadConfig } from "./config/loader.js";
 import { createKeyField } from "./keyfield/factory.js";
 import { createMidiConnection, readBrowserMidiEnvironment } from "./midi/connection.js";
@@ -30,6 +32,8 @@ import { attachVolumeFaders } from "./view/volume/volumeFader.js";
 import { createToast } from "./view/toast.js";
 
 /** @typedef {import("./audio/engine.js").AudioEngine} AudioEngine */
+/** @typedef {import("./audio/instruments.js").InstrumentId} InstrumentId */
+/** @typedef {import("./audio/soundLibrary.js").SoundLibrary} SoundLibrary */
 /** @typedef {import("./state/appState.js").AppState} AppState */
 /** @typedef {import("./state/store.js").Store<AppState>} AppStore */
 /** @typedef {import("./view/projection.js").Projection} Projection */
@@ -37,18 +41,19 @@ import { createToast } from "./view/toast.js";
 const CONFIG_URL = new URL("../config.json", import.meta.url);
 
 /**
- * Fetches the piano recordings in the background and switches the sound to
- * them once they are ready. The built-in synthesizer keeps playing when the
- * recordings are unavailable.
- * @param {URL} manifestUrl
+ * Loads an instrument in the background and switches the sound to it once it
+ * is ready. The built-in synthesizer keeps playing when its recordings are
+ * unavailable.
+ * @param {InstrumentId} id
+ * @param {SoundLibrary} soundLibrary
  * @param {AudioEngine} audioEngine
  * @param {AppStore} store
  * @returns {Promise<void>}
  */
-async function switchToPiano(manifestUrl, audioEngine, store) {
-    let samples;
+async function switchToInstrument(id, soundLibrary, audioEngine, store) {
+    let sound;
     try {
-        samples = await loadPianoSamples(manifestUrl);
+        sound = await soundLibrary.load(getInstrument(id));
     } catch (error) {
         if (!(error instanceof SampleLoadError)) {
             throw error;
@@ -56,7 +61,7 @@ async function switchToPiano(manifestUrl, audioEngine, store) {
         console.warn(error.message);
         return;
     }
-    audioEngine.usePiano(samples);
+    audioEngine.useSound(sound);
     store.setState({ soundSource: "piano" });
 }
 
@@ -166,7 +171,12 @@ async function start() {
     document.body.dataset.ready = "true";
     updateLayout();
     void document.fonts.ready.then(updateLayout);
-    void switchToPiano(new URL(config.pianoManifest, CONFIG_URL), audioEngine, store);
+    const soundLibrary = createSoundLibrary({
+        samplesDirectory: new URL(config.samplesDirectory, CONFIG_URL),
+        loadSampleSet,
+        onProgress: () => {},
+    });
+    void switchToInstrument(config.instrument, soundLibrary, audioEngine, store);
 }
 
 void start();

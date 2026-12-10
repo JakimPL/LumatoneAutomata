@@ -2,12 +2,23 @@
 
 import { createClockLink } from "./clockLink.js";
 import { chordNoteLevel, createPeakLimiter } from "./loudness.js";
+import { createRoom } from "./room.js";
 import { findNearestSample, startSampleVoice } from "./sampler.js";
-import { startSynthVoice } from "./synth.js";
+import { STRUCK_STRING_PATCH } from "./synth/patches.js";
+import { startPatchVoice } from "./synth/patchVoice.js";
 
 /** @typedef {import("./clockLink.js").ClockLink} ClockLink */
-/** @typedef {import("./sampler.js").PianoSamples} PianoSamples */
+/** @typedef {import("./soundLibrary.js").Sound} Sound */
+/** @typedef {import("./synth/patchVoice.js").VoiceOutputs} VoiceOutputs */
 /** @typedef {import("./voice.js").Voice} Voice */
+
+/**
+ * @typedef {Object} AudioOutput
+ * @property {AudioContext} context
+ * @property {GainNode} master Gain stage of everything the page plays.
+ * @property {VoiceOutputs} outputs
+ * @property {ClockLink} clock
+ */
 
 /**
  * One note of a chord.
@@ -26,7 +37,8 @@ import { startSynthVoice } from "./synth.js";
  * @property {(note: number) => number} playNote
  *   Sounds one note at once at the loudness of a single-note chord and lets it fade after a short hold, leaving
  *   the notes of chords untouched. Returns the seconds until the note reaches the listener.
- * @property {(samples: PianoSamples) => void} usePiano Plays piano recordings from now on.
+ * @property {(sound: Sound) => void} useSound
+ *   Plays the given sound from the next note on; notes a set of recordings leaves out keep the built-in synthesizer.
  * @property {(volume: number) => void} setVolume
  *   Sets the loudness of everything the page plays, from 0 for silence to 1 for full; the change glides briefly
  *   so it makes no click.
@@ -54,22 +66,25 @@ function readMasterLevel(volume) {
     return MASTER_LEVEL * volume * volume;
 }
 
+/** @type {Sound} */
+const BUILT_IN_SOUND = Object.freeze({ kind: "synth", patch: STRUCK_STRING_PATCH });
+
 /**
- * Creates the sound output. It plays piano recordings once they are supplied
- * and a built-in synthesizer until then, and for notes the recordings leave out.
+ * Creates the sound output. It plays the sound it was last given, and a
+ * built-in synthesizer until then.
  * @returns {AudioEngine}
  */
 export function createAudioEngine() {
-    /** @type {{ context: AudioContext, destination: GainNode, clock: ClockLink } | null} */
+    /** @type {AudioOutput | null} */
     let output = null;
     let volume = FULL_VOLUME;
-    /** @type {PianoSamples | null} */
-    let piano = null;
+    /** @type {Sound} */
+    let sound = BUILT_IN_SOUND;
     /** @type {{ voice: Voice, delaySeconds: number }[]} */
     let ringing = [];
 
     /**
-     * @returns {{ context: AudioContext, destination: GainNode, clock: ClockLink }}
+     * @returns {AudioOutput}
      */
     function openOutput() {
         if (output === null) {
@@ -77,24 +92,29 @@ export function createAudioEngine() {
             const master = context.createGain();
             master.gain.value = readMasterLevel(volume);
             master.connect(createPeakLimiter(context)).connect(context.destination);
-            output = { context, destination: master, clock: createClockLink(context) };
+            const room = createRoom(context, Math.random);
+            room.connect(master);
+            output = { context, master, outputs: { dry: master, space: room }, clock: createClockLink(context) };
         }
         return output;
     }
 
     /**
      * @param {BaseAudioContext} context
-     * @param {AudioNode} destination
+     * @param {VoiceOutputs} outputs
      * @param {number} note
      * @param {number} level
      * @param {number} startTime
      * @returns {Voice}
      */
-    function startVoice(context, destination, note, level, startTime) {
-        const sampleIndex = piano === null ? null : findNearestSample(piano, note);
-        return piano === null || sampleIndex === null
-            ? startSynthVoice(context, destination, note, level, startTime)
-            : startSampleVoice(context, destination, piano, sampleIndex, note, level, startTime);
+    function startVoice(context, outputs, note, level, startTime) {
+        if (sound.kind === "synth") {
+            return startPatchVoice(context, outputs, sound.patch, note, level, startTime);
+        }
+        const sampleIndex = findNearestSample(sound.samples, note);
+        return sampleIndex === null
+            ? startPatchVoice(context, outputs, STRUCK_STRING_PATCH, note, level, startTime)
+            : startSampleVoice(context, outputs.dry, sound.samples, sampleIndex, note, level, startTime);
     }
 
     return {
@@ -105,33 +125,33 @@ export function createAudioEngine() {
             }
         },
         playChord(strikes, leadSeconds) {
-            const { context, destination, clock } = openOutput();
+            const { context, outputs, clock } = openOutput();
             const chordTime = clock.toAudioTime(SCHEDULING_DELAY_SECONDS + leadSeconds);
             ringing.forEach(({ voice, delaySeconds }) => {
                 voice.release(voice.startTime >= chordTime ? chordTime : chordTime + delaySeconds);
             });
             const level = chordNoteLevel(Math.max(1, strikes.length));
             ringing = strikes.map(({ note, delaySeconds }) => ({
-                voice: startVoice(context, destination, note, level, chordTime + delaySeconds),
+                voice: startVoice(context, outputs, note, level, chordTime + delaySeconds),
                 delaySeconds,
             }));
             return leadSeconds + measureOutputDelay(context);
         },
         playNote(note) {
-            const { context, destination, clock } = openOutput();
+            const { context, outputs, clock } = openOutput();
             const startTime = clock.toAudioTime(SCHEDULING_DELAY_SECONDS);
-            const voice = startVoice(context, destination, note, chordNoteLevel(1), startTime);
+            const voice = startVoice(context, outputs, note, chordNoteLevel(1), startTime);
             voice.release(startTime + SINGLE_NOTE_HOLD_SECONDS);
             return measureOutputDelay(context);
         },
-        usePiano(samples) {
-            piano = samples;
+        useSound(nextSound) {
+            sound = nextSound;
         },
         setVolume(nextVolume) {
             volume = nextVolume;
             if (output !== null) {
-                const { context, destination } = output;
-                destination.gain.setTargetAtTime(readMasterLevel(volume), context.currentTime, VOLUME_GLIDE_SECONDS);
+                const { context, master } = output;
+                master.gain.setTargetAtTime(readMasterLevel(volume), context.currentTime, VOLUME_GLIDE_SECONDS);
             }
         },
     };

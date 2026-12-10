@@ -6,21 +6,23 @@ from tqdm import tqdm
 
 from lumatone.sampling.catalog import SampledInstrument
 from lumatone.sampling.encode import encode_mp3
-from lumatone.sampling.levels import scale_together
+from lumatone.sampling.levels import level_to_loudness
 from lumatone.sampling.models import SampleEntry, SampleManifest
 from lumatone.sampling.plan import (
     HIGHEST_NOTE,
+    LOUDNESS_SECONDS,
     LOWEST_NOTE,
     MANIFEST_FILE_NAME,
     MP3_QUALITY,
     NOTE_STEP,
+    PEAK_CEILING,
     SAMPLE_FILE_PATTERN,
     SAMPLE_RATE,
     SETTLE_SECONDS,
     SYNTH_GAIN,
     TAIL_FADE_SECONDS,
     TAIL_THRESHOLD,
-    TARGET_PEAK,
+    TARGET_LOUDNESS,
     VELOCITY,
     hold_seconds,
     list_sampled_notes,
@@ -45,10 +47,19 @@ def record_notes(sound_font: Path, instrument: SampledInstrument, notes: list[in
     return recordings
 
 
-def shape_recordings(recordings: list[AudioFrames]) -> list[AudioFrames]:
-    """Turns raw recordings into light ones: a single channel, a common level, and no quiet tail."""
-    leveled = scale_together([downmix(recording) for recording in recordings], TARGET_PEAK)
-    return [trim_tail(recording, TAIL_THRESHOLD, TAIL_FADE_SECONDS, SAMPLE_RATE) for recording in leveled]
+def shape_recordings(recordings: list[AudioFrames]) -> tuple[list[AudioFrames], float]:
+    """Turns raw recordings into light ones: a single channel, the loudness of the piano recordings, and no quiet tail.
+
+    Returns the shaped recordings and the gain the player applies to reach the target loudness.
+    """
+    leveled, playback_gain = level_to_loudness(
+        [downmix(recording) for recording in recordings],
+        TARGET_LOUDNESS,
+        PEAK_CEILING,
+        round(LOUDNESS_SECONDS * SAMPLE_RATE),
+    )
+    trimmed = [trim_tail(recording, TAIL_THRESHOLD, TAIL_FADE_SECONDS, SAMPLE_RATE) for recording in leveled]
+    return trimmed, playback_gain
 
 
 def write_samples(notes: list[int], recordings: list[AudioFrames], output_directory: Path) -> tuple[SampleEntry, ...]:
@@ -67,14 +78,18 @@ def render_instrument(sound_font: Path, instrument: SampledInstrument, samples_d
     output_directory = samples_directory / instrument.slug
 
     logger.info("Recording %d notes of %s (program %d)", len(notes), instrument.slug, instrument.program)
-    recordings = shape_recordings(record_notes(sound_font, instrument, notes))
+    recordings, playback_gain = shape_recordings(record_notes(sound_font, instrument, notes))
 
     logger.info("Encoding MP3 files into %s", output_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
     entries = write_samples(notes, recordings, output_directory)
 
     manifest = SampleManifest(
-        sound_font=sound_font.name, program=instrument.program, sample_rate=SAMPLE_RATE, samples=entries
+        sound_font=sound_font.name,
+        program=instrument.program,
+        sample_rate=SAMPLE_RATE,
+        playback_gain=round(playback_gain, 3),
+        samples=entries,
     )
     manifest_path = output_directory / MANIFEST_FILE_NAME
     manifest_path.write_text(manifest.model_dump_json(by_alias=True, indent=4) + "\n", encoding="utf-8")

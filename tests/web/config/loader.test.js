@@ -19,6 +19,8 @@ describe("parseConfig", () => {
         "a fractional scale step": { intervals: [2, 1.5] },
         "an unknown start pattern": { startPattern: "full" },
         "a tempo far outside the playable range": { tempo: 100000 },
+        "an unknown instrument": { instrument: "theremin" },
+        "a samples folder without a closing slash": { samplesDirectory: "samples" },
     };
     for (const [description, change] of Object.entries(invalidChanges)) {
         it(`rejects ${description}`, () => {

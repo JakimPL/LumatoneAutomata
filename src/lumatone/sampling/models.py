@@ -31,4 +31,5 @@ class SampleManifest(BaseModel):
     sound_font: str
     program: int
     sample_rate: int
+    playback_gain: float
     samples: tuple[SampleEntry, ...]

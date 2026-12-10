@@ -37,7 +37,7 @@ export function createRecordingAudioEngine() {
                 notes.push(note);
                 return FAKE_OUTPUT_LATENCY_SECONDS;
             },
-            usePiano() {},
+            useSound() {},
             setVolume(volume) {
                 volumes.push(volume);
             },

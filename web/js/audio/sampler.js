@@ -1,21 +1,23 @@
 // @ts-check
 
-import { readInteger, readList, readObject, readString } from "../validation/readers.js";
+import { readInteger, readList, readNumber, readObject, readString } from "../validation/readers.js";
 import { createVoice } from "./voice.js";
 
 /** @typedef {import("./voice.js").Voice} Voice */
 
 /**
- * Decoded recordings of a piano, a few semitones apart.
- * @typedef {Object} PianoSamples
+ * Decoded recordings of an instrument, a few semitones apart.
+ * @typedef {Object} SampleSet
  * @property {number[]} notes MIDI note of each recording.
  * @property {AudioBuffer[]} buffers
  * @property {number[]} leadIns Seconds of quiet before each recording's attack.
+ * @property {number} gain Gain that brings the recordings to the loudness of the other instruments.
  */
 
 /**
  * @typedef {Object} SampleManifest
  * @property {number} sampleRate
+ * @property {number} playbackGain
  * @property {{ note: number, file: string }[]} samples
  */
 
@@ -38,6 +40,7 @@ export function parseSampleManifest(raw) {
     const source = readObject(raw, "manifest");
     return {
         sampleRate: readInteger(source.sampleRate, "sampleRate", 8000, 192000),
+        playbackGain: readNumber(source.playbackGain, "playbackGain", 0.1, 10),
         samples: readList(source.samples, "samples").map((entry, index) => {
             const sample = readObject(entry, `samples[${index}]`);
             return {
@@ -104,26 +107,35 @@ function measureLeadIn(buffer) {
 }
 
 /**
- * Downloads and decodes the piano recordings a manifest lists.
+ * Downloads and decodes the recordings a manifest lists.
  * @param {URL} manifestUrl
- * @returns {Promise<PianoSamples>}
+ * @param {(fraction: number) => void} onProgress Receives the share of recordings decoded so far, from 0 to 1.
+ * @returns {Promise<SampleSet>}
  * @throws {SampleLoadError} When the manifest or a recording is unreachable or undecodable.
  */
-export async function loadPianoSamples(manifestUrl) {
+export async function loadSampleSet(manifestUrl, onProgress) {
     const manifest = parseSampleManifest(await (await fetchFile(manifestUrl)).json());
     const decoder = new OfflineAudioContext(DECODER_CHANNELS, 1, manifest.sampleRate);
+    let decodedCount = 0;
+    onProgress(0);
     const buffers = await Promise.all(
-        manifest.samples.map((sample) => loadRecording(decoder, new URL(sample.file, manifestUrl))),
+        manifest.samples.map(async (sample) => {
+            const buffer = await loadRecording(decoder, new URL(sample.file, manifestUrl));
+            decodedCount += 1;
+            onProgress(decodedCount / manifest.samples.length);
+            return buffer;
+        }),
     );
     return {
         notes: manifest.samples.map((sample) => sample.note),
         buffers,
         leadIns: buffers.map(measureLeadIn),
+        gain: manifest.playbackGain,
     };
 }
 
 /**
- * @param {PianoSamples} samples
+ * @param {SampleSet} samples
  * @param {number} note MIDI note.
  * @returns {number | null} Index of the recording closest in pitch, when one lies within reach.
  */
@@ -144,7 +156,7 @@ export function findNearestSample(samples, note) {
  * Plays a recording, sped up or slowed down to reach the requested note.
  * @param {BaseAudioContext} context
  * @param {AudioNode} destination
- * @param {PianoSamples} samples
+ * @param {SampleSet} samples
  * @param {number} sampleIndex
  * @param {number} note MIDI note.
  * @param {number} level Gain applied to the recording.
@@ -156,7 +168,7 @@ export function startSampleVoice(context, destination, samples, sampleIndex, not
     source.buffer = samples.buffers[sampleIndex];
     source.playbackRate.value = 2 ** ((note - samples.notes[sampleIndex]) / SEMITONES_PER_OCTAVE);
     const envelope = context.createGain();
-    envelope.gain.value = level * RECORDING_GAIN;
+    envelope.gain.value = level * RECORDING_GAIN * samples.gain;
     source.connect(envelope).connect(destination);
     source.start(startTime, samples.leadIns[sampleIndex]);
     return createVoice(envelope, [source], startTime);
