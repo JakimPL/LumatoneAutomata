@@ -35,22 +35,25 @@ Upload the contents of the `web` folder to any static host. On cPanel, for examp
 | Backspace | Turn all keys off |
 | − and + | Slower and faster |
 | T | Type a tempo (or click the number under − and +) |
-| S | Go to the settings |
+| M | Open the MIDI output |
+| S | Open the settings |
 | Enter | Copy the lit keys |
 | C | Copy the full setup as JSON |
 
-On wide and tall screens the settings sit next to the instrument. On phones they open from the settings button. They hold the rule, the scale, the note mapping, the share of keys Random lights, and the arpeggio.
+On wide and tall screens the options sit next to the instrument. They hold the rule, the scale steps, the note mapping, the share of keys Random lights, and the arpeggio. The More button opens the advanced settings. On phones the More button opens the options and the advanced settings together.
 
-The rule decides which keys are lit after each step. A key looks at its six neighbors: a lit key stays lit when the number of lit neighbors is in the first list, and a dark key lights up when it is in the second. In the settings each case appears as a button with a small picture; you can also type the rule as text, such as `3,4;2`.
+The rule decides which keys are lit after each step. A key looks at its six neighbors: a lit key stays lit when the number of lit neighbors is in the first list, and a dark key lights up when it is in the second. Each case appears as a button with a small picture. In the advanced settings you can also type the rule as text, such as `3,4;2`.
 
 ## MIDI output
 
-The page can also send its notes to a MIDI port, such as a hardware synthesizer, a software instrument or a DAW. Under MIDI output in the settings, press Find MIDI devices, choose a port and a channel, and decide whether the page plays its own sound as well. For a monophonic or duophonic synthesizer, tick One note at a time and set Arpeggio above 0, so the notes follow each other. The page remembers these choices and finds the port again on the next visit.
+The page can also send its notes to a MIDI port, such as a hardware synthesizer, a software instrument or a DAW. Press the MIDI button on the instrument, press Find MIDI devices, and choose a port and a channel. The lamp on the MIDI button is blue while notes go to a port, and red when the port or the permission needs your attention.
+
+The advanced settings, behind the More button, hold two more choices. Also play the built-in sound keeps the piano of the page playing next to the MIDI notes. One note at a time is for a monophonic or duophonic synthesizer; set Arpeggio above 0 with it, so the notes follow each other. The page remembers all these choices and finds the port again on the next visit.
 
 MIDI works in Chrome, Edge and Firefox, on pages opened over https or at localhost.
 
 - Chrome and Edge ask for permission to control your MIDI devices. The page only sends notes.
-- Firefox first asks to install a small add-on that grants this site MIDI access. After you unplug a device and plug it back in, press Reconnect in the MIDI settings.
+- Firefox first asks to install a small add-on that grants this site MIDI access. After you unplug a device and plug it back in, press Reconnect in the advanced settings.
 
 To reach a DAW, send the notes to a virtual port: [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) on Windows, the IAC Driver on macOS, or Midi Through on Linux, connected to the DAW's input.
 
