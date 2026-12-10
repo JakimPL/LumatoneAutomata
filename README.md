@@ -2,9 +2,11 @@
 
 A web page that turns a picture of the Lumatone, a 280-key hexagonal keyboard, into a musical cellular automaton. Each key is a note. You light keys, and each generation of the automaton plays as a chord on a sampled piano or another instrument of your choice. The page works on desktop and mobile, and it fits on one screen.
 
-The page lives in the `web` folder. It is a set of static files: HTML, CSS, JavaScript modules, a configuration file and piano recordings. It needs no build step.
+The page lives in the `web` folder. It is a set of static files: HTML, CSS, JavaScript modules and a configuration file. The instrument recordings are not stored in the repository; one command downloads their sources and renders them into `web/samples` (see [Instrument samples](#instrument-samples)).
 
 ## Running the page
+
+Render the instrument samples first (see [Instrument samples](#instrument-samples)). Without them the page plays its built-in synthesizer.
 
 Any static web server works. With Python:
 
@@ -18,7 +20,7 @@ The page loads its typeface from Google Fonts. Without a connection it uses a si
 
 ## Hosting
 
-Upload the contents of the `web` folder to any static host. On cPanel, for example, copy them into `public_html` or a subfolder of it with the File Manager. No Python or Node application is needed on the server.
+Render the instrument samples, then upload the contents of the `web` folder, `web/samples` included, to any static host. On cPanel, for example, copy them into `public_html` or a subfolder of it with the File Manager. No Python or Node application is needed on the server.
 
 Upload the whole folder each time, the hidden `.htaccess` file included; the File Manager shows it after you turn on Show Hidden Files in its settings. On Apache and LiteSpeed hosts that file makes browsers check for a newer page and newer scripts on every visit, so an update reaches visitors at once.
 
@@ -105,7 +107,7 @@ uv run mypy src      # type check of the sample generator
 
 ## Instrument samples
 
-The recordings in `web/samples` come from three free sources, one folder per instrument:
+The page plays recordings from three free sources, one folder per instrument in `web/samples`:
 
 | Instrument | Source |
 |---|---|

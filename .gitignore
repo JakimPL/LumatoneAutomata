@@ -20,3 +20,6 @@ node_modules/
 
 # Downloaded source recordings of the sample generator
 sample-sources/
+
+# Instrument samples rendered by the sample generator
+web/samples/*/
