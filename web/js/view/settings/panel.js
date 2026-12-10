@@ -46,6 +46,19 @@ function writeValue(input, value) {
 }
 
 /**
+ * Gives the value displays of the faders the width of their widest value, so
+ * the faders keep one length while the values change.
+ * @param {HTMLOutputElement[]} outputs
+ * @param {string} widestValue
+ * @returns {void}
+ */
+function reserveValueWidth(outputs, widestValue) {
+    outputs.forEach((output) => {
+        output.dataset.widest = widestValue;
+    });
+}
+
+/**
  * @param {Int16Array} noteValues
  * @returns {string} The range of notes the keys play, or how many keys stay silent.
  */
@@ -211,6 +224,10 @@ export function attachSettingsPanel({ store, actions, keyField }) {
         showAfresh();
     });
 
+    reserveValueWidth(
+        [densityValue, arpeggioValue],
+        formatMessage("settings.density.value", { percent: 100, count: store.getState().cells.length }),
+    );
     attachFocusRelease(form);
     store.subscribe(show);
     show(store.getState());

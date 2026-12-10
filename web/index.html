@@ -183,40 +183,40 @@
                         <div class="rule__row rule__row--born pill" id="rule-row-born" role="group" aria-labelledby="rule-label-born rule-caption"></div>
                         <p class="field__note" id="rule-note"></p>
                     </div>
-                    <div class="field field--intervals">
-                        <label for="setting-intervals" data-message="settings.intervals.label"></label>
-                        <input id="setting-intervals" name="intervals" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-intervals-note">
-                        <p class="field__note" id="setting-intervals-note"></p>
-                    </div>
-                    <fieldset class="field field--mapping">
-                        <legend data-message="settings.mapping.label"></legend>
-                        <div class="field__pair">
-                            <label class="field__inline" for="setting-coefficient-column">
-                                <span data-message="settings.mapping.column"></span>
+                    <div class="field-group field-group--notes">
+                        <div class="field field--intervals">
+                            <label for="setting-intervals" data-message="settings.intervals.label"></label>
+                            <input id="setting-intervals" name="intervals" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-intervals-note">
+                            <p class="field__note" id="setting-intervals-note"></p>
+                        </div>
+                        <div class="field field--mapping" role="group" aria-labelledby="setting-mapping-title">
+                            <span class="visually-hidden" id="setting-mapping-title" data-message="settings.mapping.label"></span>
+                            <label for="setting-coefficient-column" data-message="settings.mapping.column"></label>
+                            <div class="field__controls">
                                 <input id="setting-coefficient-column" name="coefficient-column" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
-                            </label>
-                            <label class="field__inline" for="setting-coefficient-row">
-                                <span data-message="settings.mapping.row"></span>
+                                <label for="setting-coefficient-row" data-message="settings.mapping.row"></label>
                                 <input id="setting-coefficient-row" name="coefficient-row" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
-                            </label>
+                            </div>
+                            <p class="field__note" id="setting-mapping-note"></p>
                         </div>
-                        <p class="field__note" id="setting-mapping-note"></p>
-                    </fieldset>
-                    <div class="field field--slider field--density">
-                        <div class="field__heading">
-                            <label for="setting-density" data-message="settings.density.label"></label>
-                            <output class="field__value" id="setting-density-value" for="setting-density"></output>
-                        </div>
-                        <input id="setting-density" name="density" type="range" min="1" max="100" step="1" aria-describedby="setting-density-note">
-                        <p class="field__note" id="setting-density-note" data-message="settings.density.note"></p>
                     </div>
-                    <div class="field field--slider field--arpeggio">
-                        <div class="field__heading">
-                            <label for="setting-arpeggio" data-message="settings.arpeggio.label"></label>
-                            <output class="field__value" id="setting-arpeggio-value" for="setting-arpeggio"></output>
+                    <div class="field-group field-group--faders">
+                        <div class="field field--slider field--density">
+                            <label for="setting-density" data-message="settings.density.label"></label>
+                            <div class="field__controls">
+                                <input id="setting-density" name="density" type="range" min="1" max="100" step="1" aria-describedby="setting-density-note">
+                                <output class="field__value" id="setting-density-value" for="setting-density"></output>
+                            </div>
+                            <p class="field__note" id="setting-density-note" data-message="settings.density.note"></p>
                         </div>
-                        <input id="setting-arpeggio" name="arpeggio" type="range" min="0" max="1" step="0.05" aria-describedby="setting-arpeggio-note">
-                        <p class="field__note" id="setting-arpeggio-note" data-message="settings.arpeggio.note"></p>
+                        <div class="field field--slider field--arpeggio">
+                            <label for="setting-arpeggio" data-message="settings.arpeggio.label"></label>
+                            <div class="field__controls">
+                                <input id="setting-arpeggio" name="arpeggio" type="range" min="0" max="1" step="0.05" aria-describedby="setting-arpeggio-note">
+                                <output class="field__value" id="setting-arpeggio-value" for="setting-arpeggio"></output>
+                            </div>
+                            <p class="field__note" id="setting-arpeggio-note" data-message="settings.arpeggio.note"></p>
+                        </div>
                     </div>
                 </div>
                 <footer class="settings__footer">

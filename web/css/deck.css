@@ -26,6 +26,7 @@
 
 .deck .settings {
     --field-height: 34px;
+    --field-gap: 10px;
     --rule-button-height: 40px;
     --rule-button-width: 44px;
     --fader-cap-width: 16px;
@@ -48,17 +49,12 @@
     gap: 4px;
 }
 
-.deck .field label:not(.field__inline),
-.deck .field > legend,
+.deck .field label,
 .deck .rule__caption,
 .deck .rule__label {
     font-size: 11px;
     letter-spacing: 0.12em;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-
-.deck .field > legend {
-    margin-bottom: 4px;
 }
 
 .deck .field input[type="text"],
@@ -70,12 +66,6 @@
 
 .deck .field input[type="range"] {
     height: 24px;
-}
-
-.deck .field__inline {
-    gap: 2px;
-    font-size: 12px;
-    color: var(--ink);
 }
 
 .deck .field__value {
