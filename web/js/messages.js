@@ -9,7 +9,6 @@ export const MESSAGES = Object.freeze({
     "readout.lit": "Lit",
     "readout.key": "Key",
     "readout.sound": "Sound",
-    "readout.sound.piano": "Piano",
     "readout.sound.synth": "Synth",
     "readout.sound.midi": "MIDI",
     "readout.empty": "–",
@@ -58,6 +57,7 @@ export const MESSAGES = Object.freeze({
     "controls.openSettings.label": "Settings (S)",
 
     "toast.nothingLit": "Light a few keys first, or press Random",
+    "toast.soundUnavailable": "Could not load {name}",
 
 
     "midi.title": "MIDI",

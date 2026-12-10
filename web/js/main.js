@@ -2,7 +2,7 @@
 
 import { createAudioEngine } from "./audio/engine.js";
 import { getInstrument } from "./audio/instruments.js";
-import { SampleLoadError, loadSampleSet } from "./audio/sampler.js";
+import { loadSampleSet } from "./audio/sampler.js";
 import { createSoundLibrary } from "./audio/soundLibrary.js";
 import { loadConfig } from "./config/loader.js";
 import { createKeyField } from "./keyfield/factory.js";
@@ -15,9 +15,12 @@ import { createInitialState } from "./state/appState.js";
 import { startAutoplay } from "./state/autoplay.js";
 import { createMidiActions } from "./state/midiActions.js";
 import { createMidiPreferenceStore } from "./state/midiPreferences.js";
+import { createSoundActions } from "./state/soundActions.js";
+import { createSoundPreferenceStore } from "./state/soundPreferences.js";
 import { createStore } from "./state/store.js";
 import { attachCaseLayout } from "./view/caseLayout.js";
 import { attachControls } from "./view/controls.js";
+import { formatMessage, getMessage } from "./messages.js";
 import { applyMessages, requireElement } from "./view/dom.js";
 import { createKeybedRenderer } from "./view/keybedRenderer.js";
 import { attachMidiPanel } from "./view/midi/midiPanel.js";
@@ -31,39 +34,11 @@ import { attachVolumeDropDown } from "./view/volume/volumeDropDown.js";
 import { attachVolumeFaders } from "./view/volume/volumeFader.js";
 import { createToast } from "./view/toast.js";
 
-/** @typedef {import("./audio/engine.js").AudioEngine} AudioEngine */
-/** @typedef {import("./audio/instruments.js").InstrumentId} InstrumentId */
-/** @typedef {import("./audio/soundLibrary.js").SoundLibrary} SoundLibrary */
 /** @typedef {import("./state/appState.js").AppState} AppState */
 /** @typedef {import("./state/store.js").Store<AppState>} AppStore */
 /** @typedef {import("./view/projection.js").Projection} Projection */
 
 const CONFIG_URL = new URL("../config.json", import.meta.url);
-
-/**
- * Loads an instrument in the background and switches the sound to it once it
- * is ready. The built-in synthesizer keeps playing when its recordings are
- * unavailable.
- * @param {InstrumentId} id
- * @param {SoundLibrary} soundLibrary
- * @param {AudioEngine} audioEngine
- * @param {AppStore} store
- * @returns {Promise<void>}
- */
-async function switchToInstrument(id, soundLibrary, audioEngine, store) {
-    let sound;
-    try {
-        sound = await soundLibrary.load(getInstrument(id));
-    } catch (error) {
-        if (!(error instanceof SampleLoadError)) {
-            throw error;
-        }
-        console.warn(error.message);
-        return;
-    }
-    audioEngine.useSound(sound);
-    store.setState({ soundSource: "piano" });
-}
 
 /**
  * Loads the configuration, builds the instrument and connects its parts.
@@ -99,6 +74,21 @@ async function start() {
         midiInput,
         preferences: createMidiPreferenceStore(() => window.localStorage),
     });
+    const showToast = createToast(requireElement("toast", HTMLElement));
+    const soundLibrary = createSoundLibrary({
+        samplesDirectory: new URL(config.samplesDirectory, CONFIG_URL),
+        loadSampleSet,
+        onProgress: (id, fraction) => soundActions.receiveProgress(id, fraction),
+    });
+    const soundActions = createSoundActions({
+        store,
+        audioEngine,
+        soundLibrary,
+        preferences: createSoundPreferenceStore(() => window.localStorage),
+        previewNote: config.centerNote,
+        onLoadFailure: (id) =>
+            showToast(formatMessage("toast.soundUnavailable", { name: getMessage(getInstrument(id).name) })),
+    });
     const actions = createActions({ store, keyField, config, audioEngine, midiOutput, randomSource: Math.random });
 
     applyMessages(document);
@@ -128,7 +118,6 @@ async function start() {
         onHover: actions.hoverCell,
     });
 
-    const showToast = createToast(requireElement("toast", HTMLElement));
     const rig = requireElement("rig", HTMLElement);
     const settingsHost = createSettingsHost({ rig, onSheetClosed: () => updateLayout() });
     attachSettingsPanel({ store, actions, keyField });
@@ -171,12 +160,7 @@ async function start() {
     document.body.dataset.ready = "true";
     updateLayout();
     void document.fonts.ready.then(updateLayout);
-    const soundLibrary = createSoundLibrary({
-        samplesDirectory: new URL(config.samplesDirectory, CONFIG_URL),
-        loadSampleSet,
-        onProgress: () => {},
-    });
-    void switchToInstrument(config.instrument, soundLibrary, audioEngine, store);
+    void soundActions.restore();
 }
 
 void start();

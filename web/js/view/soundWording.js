@@ -1,34 +1,35 @@
 // @ts-check
 
+import { INSTRUMENTS, getInstrument } from "../audio/instruments.js";
 import { getMessage } from "../messages.js";
+import { isMidiAlone } from "../state/appState.js";
 
 /** @typedef {import("../messages.js").MessageKey} MessageKey */
 /** @typedef {import("../state/appState.js").AppState} AppState */
-/** @typedef {import("../state/appState.js").SoundSource} SoundSource */
 
-/** @type {Readonly<Record<SoundSource, MessageKey>>} */
-const SOURCE_NAMES = Object.freeze({
-    piano: "readout.sound.piano",
-    synth: "readout.sound.synth",
-});
+/** @type {MessageKey} */
+const STAND_IN_NAME = "readout.sound.synth";
 
 /** @type {MessageKey} */
 const MIDI_NAME = "readout.sound.midi";
 
 /**
- * Names what the notes are heard through: the built-in sound, or MIDI once a
- * port takes the notes and the built-in sound is switched off.
- * @param {Pick<AppState, "soundSource" | "midi">} state
+ * Names what the notes are heard through: the instrument that plays, the
+ * built-in synthesizer while it stands in, or MIDI once a port takes the notes
+ * and the built-in sound is switched off.
+ * @param {Pick<AppState, "sound" | "midi">} state
  * @returns {string}
  */
-export function describeSound({ soundSource, midi }) {
-    const midiAlone = midi.output.portId !== null && !midi.builtInSound;
-    return getMessage(midiAlone ? MIDI_NAME : SOURCE_NAMES[soundSource]);
+export function describeSound({ sound, midi }) {
+    if (isMidiAlone(midi)) {
+        return getMessage(MIDI_NAME);
+    }
+    return getMessage(sound.heard === null ? STAND_IN_NAME : getInstrument(sound.heard).name);
 }
 
 /**
  * @returns {string[]} Every name the sound display shows, so the display can keep room for the widest.
  */
 export function listSoundNames() {
-    return [...Object.values(SOURCE_NAMES), MIDI_NAME].map(getMessage);
+    return [...INSTRUMENTS.map((instrument) => instrument.name), STAND_IN_NAME, MIDI_NAME].map(getMessage);
 }

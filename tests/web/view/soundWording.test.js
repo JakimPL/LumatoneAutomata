@@ -35,10 +35,10 @@ describe("Sending the notes to MIDI alone scenario", () => {
 });
 
 describe("describeSound", () => {
-    it("names the piano once its recordings play", () => {
+    it("names the instrument once it plays", () => {
         const { store } = openMidiSession(createMidiPreferenceStore(createMemoryStorage().openStorage));
-        store.setState({ soundSource: "piano" });
-        assert.equal(describeSound(store.getState()), getMessage("readout.sound.piano"));
+        store.setState({ sound: { ...store.getState().sound, heard: "harp" } });
+        assert.equal(describeSound(store.getState()), getMessage("instrument.harp"));
     });
 });
 
@@ -46,7 +46,7 @@ describe("listSoundNames", () => {
     it("covers every name the display shows", () => {
         const { store, actions } = openMidiSession(createMidiPreferenceStore(createMemoryStorage().openStorage));
         const shown = [describeSound(store.getState())];
-        store.setState({ soundSource: "piano" });
+        store.setState({ sound: { ...store.getState().sound, heard: "glass" } });
         shown.push(describeSound(store.getState()));
         actions.receivePorts("ready", { output: [SYNTHESIZER], input: [] });
         actions.selectPort("output", SYNTHESIZER.id);

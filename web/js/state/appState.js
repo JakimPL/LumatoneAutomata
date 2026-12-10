@@ -7,7 +7,7 @@ import { computeNoteValues } from "../music/layout.js";
 /** @typedef {import("../config/loader.js").AppConfig} AppConfig */
 /** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
 
-/** @typedef {"piano" | "synth"} SoundSource */
+/** @typedef {import("../audio/instruments.js").InstrumentId} InstrumentId */
 /** @typedef {import("../midi/connection.js").MidiPorts} MidiPorts */
 /** @typedef {import("../midi/connection.js").MidiStatus} MidiStatus */
 
@@ -31,6 +31,15 @@ import { computeNoteValues } from "../music/layout.js";
  * @property {number} channel MIDI channel of the output from 0 to 15.
  * @property {boolean} builtInSound Whether the page plays the notes itself as well.
  * @property {boolean} oneNoteAtATime Whether each note ends as the next starts, for monophonic synthesizers.
+ */
+
+/**
+ * The instrument of the built-in sound.
+ * @typedef {Object} SoundState
+ * @property {InstrumentId} chosen Instrument the person picked last.
+ * @property {InstrumentId | null} heard Instrument that plays, or null while the built-in synthesizer stands in.
+ * @property {InstrumentId | null} loading Instrument whose recordings are on their way.
+ * @property {number} progress Share of the loading instrument's recordings decoded so far, from 0 to 1.
  */
 
 /**
@@ -66,13 +75,21 @@ import { computeNoteValues } from "../music/layout.js";
  * @property {boolean} autoplayActive
  * @property {number | null} hoveredCell
  * @property {PlayedChord | null} chord The chord played most recently.
- * @property {SoundSource} soundSource
+ * @property {SoundState} sound
  * @property {number} volume Loudness of the built-in sound, from 0 for silence to 1 for full.
  * @property {MidiState} midi
  */
 
 /** @type {MidiPortChoice} */
 export const NO_PORT_CHOICE = Object.freeze({ portId: null, portName: null, unavailablePortId: null });
+
+/**
+ * @param {MidiState} midi
+ * @returns {boolean} Whether a MIDI port takes the notes and the page leaves its own sound off.
+ */
+export function isMidiAlone(midi) {
+    return midi.output.portId !== null && !midi.builtInSound;
+}
 
 /**
  * @param {AppConfig} config
@@ -111,7 +128,7 @@ export function createInitialState(config, keyField, randomSource) {
         autoplayActive: false,
         hoveredCell: null,
         chord: null,
-        soundSource: "synth",
+        sound: { chosen: config.instrument, heard: null, loading: null, progress: 0 },
         volume: FULL_VOLUME,
         midi: {
             status: "idle",

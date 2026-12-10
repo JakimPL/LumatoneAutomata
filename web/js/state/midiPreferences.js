@@ -1,6 +1,7 @@
 // @ts-check
 
 import { MIDI_CHANNEL_COUNT } from "../midi/schedule.js";
+import { readStoredValue, writeStoredValue } from "./storage.js";
 
 /** @typedef {import("./appState.js").MidiState} MidiState */
 
@@ -23,15 +24,7 @@ import { MIDI_CHANNEL_COUNT } from "../midi/schedule.js";
  */
 
 const STORAGE_KEY = "lumatone-automata.midi";
-const STORAGE_FAILURES = new Set(["SecurityError", "QuotaExceededError", "InvalidAccessError"]);
-
-/**
- * @param {unknown} error
- * @returns {error is DOMException} Whether the error tells that the browser refused to use its storage.
- */
-function isStorageFailure(error) {
-    return error instanceof DOMException && STORAGE_FAILURES.has(error.name);
-}
+const SUBJECT = "MIDI choices";
 
 /**
  * @param {unknown} stored
@@ -53,21 +46,6 @@ function readPreferences(stored) {
 }
 
 /**
- * @param {string} text
- * @returns {unknown} The parsed text, or null when it is not JSON.
- */
-function parseStored(text) {
-    try {
-        return JSON.parse(text);
-    } catch (error) {
-        if (!(error instanceof SyntaxError)) {
-            throw error;
-        }
-        return null;
-    }
-}
-
-/**
  * Creates the store of MIDI choices on top of the browser's storage.
  * @param {() => Storage} openStorage Returns the storage; browsers that block storage throw a SecurityError here.
  * @returns {MidiPreferenceStore}
@@ -75,33 +53,22 @@ function parseStored(text) {
 export function createMidiPreferenceStore(openStorage) {
     return {
         load() {
-            let text;
-            try {
-                text = openStorage().getItem(STORAGE_KEY);
-            } catch (error) {
-                if (!isStorageFailure(error)) {
-                    throw error;
-                }
-                return null;
-            }
-            return text === null ? null : readPreferences(parseStored(text));
+            const stored = readStoredValue(openStorage, STORAGE_KEY);
+            return stored.found ? readPreferences(stored.value) : null;
         },
         save(midi) {
-            const text = JSON.stringify({
-                portName: midi.output.portName,
-                inputPortName: midi.input.portName,
-                channel: midi.channel,
-                builtInSound: midi.builtInSound,
-                oneNoteAtATime: midi.oneNoteAtATime,
-            });
-            try {
-                openStorage().setItem(STORAGE_KEY, text);
-            } catch (error) {
-                if (!isStorageFailure(error)) {
-                    throw error;
-                }
-                console.warn(`MIDI choices were not saved: ${error.name}`);
-            }
+            writeStoredValue(
+                openStorage,
+                STORAGE_KEY,
+                {
+                    portName: midi.output.portName,
+                    inputPortName: midi.input.portName,
+                    channel: midi.channel,
+                    builtInSound: midi.builtInSound,
+                    oneNoteAtATime: midi.oneNoteAtATime,
+                },
+                SUBJECT,
+            );
         },
     };
 }

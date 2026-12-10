@@ -1,5 +1,6 @@
 /** @typedef {import("../../../web/js/audio/engine.js").AudioEngine} AudioEngine */
 /** @typedef {import("../../../web/js/audio/engine.js").Strike} Strike */
+/** @typedef {import("../../../web/js/audio/soundLibrary.js").Sound} Sound */
 
 export const FAKE_OUTPUT_LATENCY_SECONDS = 0.025;
 
@@ -11,6 +12,7 @@ export const FAKE_OUTPUT_LATENCY_SECONDS = 0.025;
  * @property {Strike[][]} chords Every chord played, in order.
  * @property {number[]} notes Every single note played, in order.
  * @property {number[]} volumes Every volume set, in order.
+ * @property {Sound[]} sounds Every sound switched to, in order.
  */
 
 /**
@@ -23,10 +25,13 @@ export function createRecordingAudioEngine() {
     const notes = [];
     /** @type {number[]} */
     const volumes = [];
+    /** @type {Sound[]} */
+    const sounds = [];
     return {
         chords,
         notes,
         volumes,
+        sounds,
         engine: {
             unlock() {},
             playChord(strikes, leadSeconds) {
@@ -37,7 +42,9 @@ export function createRecordingAudioEngine() {
                 notes.push(note);
                 return FAKE_OUTPUT_LATENCY_SECONDS;
             },
-            useSound() {},
+            useSound(sound) {
+                sounds.push(sound);
+            },
             setVolume(volume) {
                 volumes.push(volume);
             },
