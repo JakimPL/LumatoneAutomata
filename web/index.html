@@ -1,297 +1,410 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lumatone Automata</title>
-<meta name="claude:search" content="Lumatone Automata is a playable picture of a 280-key hexagonal isomorphic keyboard that runs a cellular automaton. You light keys by dragging across them, then step through generations, each one played as a chord, or let it play by itself at a chosen tempo. The page looks like a silver hardware instrument seen from above, with glowing colored hex keys and a row of pill-shaped buttons. Also known as a hex grid game of life or generative music toy.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/panel.css">
-<link rel="stylesheet" href="css/sheet.css">
-<link rel="stylesheet" href="css/settings.css">
-<link rel="stylesheet" href="css/advanced.css">
-<link rel="stylesheet" href="css/rule.css">
-<link rel="stylesheet" href="css/midi.css">
-<link rel="stylesheet" href="css/deck.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Lumatone Automata</title>
+    <meta name="claude:search"
+        content="Lumatone Automata is a playable picture of a 280-key hexagonal isomorphic keyboard that runs a cellular automaton. You light keys by dragging across them, then step through generations, each one played as a chord, or let it play by itself at a chosen tempo. The page looks like a silver hardware instrument seen from above, with glowing colored hex keys and a row of pill-shaped buttons. Also known as a hex grid game of life or generative music toy.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/panel.css">
+    <link rel="stylesheet" href="css/sheet.css">
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="css/advanced.css">
+    <link rel="stylesheet" href="css/rule.css">
+    <link rel="stylesheet" href="css/midi.css">
+    <link rel="stylesheet" href="css/deck.css">
 </head>
+
 <body>
-<main class="stage" id="stage">
-    <p class="boot-note">Lumatone Automata is loading. If this message stays, serve this folder with a local web server and open the page from there.</p>
+    <main class="stage" id="stage">
+        <p class="boot-note">Lumatone Automata is loading...</p>
 
-    <div class="rig" id="rig" data-settings="sheet">
-    <section class="case" id="case" data-orientation="horizontal" data-message-label="case.label">
-        <header class="panel" id="panel">
-            <div class="panel__status">
-                <div class="panel__identity">
-                    <svg class="panel__mark" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5z"/>
-                        <path d="M12 8 15.5 10v4L12 16 8.5 14v-4z" class="panel__mark-core"/>
-                    </svg>
-                    <h1 class="panel__title" data-message="panel.title"></h1>
-                </div>
-                <dl class="readout">
-                    <div class="readout__cell">
-                        <dt data-message="readout.generation"></dt>
-                        <dd id="readout-generation"></dd>
-                    </div>
-                    <div class="readout__cell">
-                        <dt data-message="readout.lit"></dt>
-                        <dd id="readout-lit"></dd>
-                    </div>
-                    <div class="readout__cell readout__cell--key">
-                        <dt data-message="readout.key"></dt>
-                        <dd id="readout-key"></dd>
-                    </div>
-                    <div class="readout__cell readout__cell--sound">
-                        <dt data-message="readout.sound"></dt>
-                        <dd id="readout-sound"></dd>
-                    </div>
-                </dl>
-            </div>
-
-            <div class="controls" id="controls">
-                <div class="control-group">
-                    <div class="hints" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd></div>
-                    <div class="pill">
-                        <button type="button" class="cap-button" id="button-step-back" data-command="stepBack" data-message-label="controls.stepBack.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon__solid" d="M18 6.5 9.5 12l8.5 5.5z"/><path d="M6.5 6.5v11"/></svg>
-                        </button>
-                        <button type="button" class="cap-button" id="button-step-silently" data-command="stepSilently" data-message-label="controls.stepSilently.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon__solid" d="M6 6.5 14.5 12 6 17.5z"/><path d="M17.5 6.5v11"/></svg>
-                        </button>
-                    </div>
-                    <div class="legends" aria-hidden="true">
-                        <span data-message="controls.stepBack.legend"></span>
-                        <span data-message="controls.stepSilently.legend"></span>
-                    </div>
-                </div>
-
-                <div class="control-group">
-                    <div class="hints" aria-hidden="true"><kbd>Space</kbd><kbd>P</kbd></div>
-                    <div class="pill">
-                        <button type="button" class="cap-button" id="button-play" data-command="play" data-message-label="controls.play.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon__solid" d="M5 6 13.5 12 5 18z"/><path d="M16.5 9a4.2 4.2 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></svg>
-                        </button>
-                        <button type="button" class="cap-button cap-button--lamp" id="button-toggle-autoplay" data-command="toggleAutoplay" aria-pressed="false" data-message-label="controls.toggleAutoplay.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5 20 8l-3.5 3.5"/><path d="M4 11.5V11a3 3 0 0 1 3-3h13"/><path d="M7.5 19.5 4 16l3.5-3.5"/><path d="M20 12.5v.5a3 3 0 0 1-3 3H4"/></svg>
-                        </button>
-                    </div>
-                    <div class="legends" aria-hidden="true">
-                        <span data-message="controls.play.legend"></span>
-                        <span data-message="controls.toggleAutoplay.legend"></span>
-                    </div>
-                </div>
-
-                <div class="control-group">
-                    <div class="hints" aria-hidden="true"><kbd>−</kbd><kbd>+</kbd></div>
-                    <div class="pill">
-                        <button type="button" class="cap-button" id="button-slower" data-command="slower" data-message-label="controls.slower.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12h11"/></svg>
-                        </button>
-                        <button type="button" class="cap-button" id="button-faster" data-command="faster" data-message-label="controls.faster.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12h11M12 6.5v11"/></svg>
-                        </button>
-                    </div>
-                    <div class="legends legends--single">
-                        <label class="tempo" for="tempo-entry">
-                            <input class="tempo__entry" id="tempo-entry" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="done" data-message-label="controls.tempo.label">
-                            <span class="tempo__unit" data-message="controls.tempo.unit"></span>
-                        </label>
-                        <span class="visually-hidden" id="tempo-announcement" aria-live="polite"></span>
-                    </div>
-                </div>
-
-                <div class="control-group">
-                    <div class="hints" aria-hidden="true"><kbd>R</kbd><kbd>⌫</kbd></div>
-                    <div class="pill">
-                        <button type="button" class="cap-button" id="button-randomize" data-command="randomize" data-message-label="controls.randomize.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><circle class="icon__solid" cx="9" cy="9" r="1.2"/><circle class="icon__solid" cx="15" cy="9" r="1.2"/><circle class="icon__solid" cx="12" cy="12" r="1.2"/><circle class="icon__solid" cx="9" cy="15" r="1.2"/><circle class="icon__solid" cx="15" cy="15" r="1.2"/></svg>
-                        </button>
-                        <button type="button" class="cap-button" id="button-clear" data-command="clear" data-message-label="controls.clear.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19.4 7.75v8.5L12 20.5 4.6 16.25v-8.5z"/><path d="m9.5 9.5 5 5m0-5-5 5"/></svg>
-                        </button>
-                    </div>
-                    <div class="legends" aria-hidden="true">
-                        <span data-message="controls.randomize.legend"></span>
-                        <span data-message="controls.clear.legend"></span>
-                    </div>
-                </div>
-
-                <div class="control-group">
-                    <div class="hints" aria-hidden="true"><kbd>↵</kbd><kbd>C</kbd></div>
-                    <div class="pill">
-                        <button type="button" class="cap-button" id="button-copy-keys" data-command="copyKeys" data-message-label="controls.copyKeys.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/></svg>
-                        </button>
-                        <button type="button" class="cap-button" id="button-copy-setup" data-command="copySetup" data-message-label="controls.copySetup.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5c-2 0-2.5 1-2.5 2.5v2.5c0 1.2-.6 2-2 2.5 1.4.5 2 1.3 2 2.5V17c0 1.5.5 2.5 2.5 2.5"/><path d="M15 4.5c2 0 2.5 1 2.5 2.5v2.5c0 1.2.6 2 2 2.5-1.4.5-2 1.3-2 2.5V17c0 1.5-.5 2.5-2.5 2.5"/></svg>
-                        </button>
-                    </div>
-                    <div class="legends" aria-hidden="true">
-                        <span data-message="controls.copyKeys.legend"></span>
-                        <span data-message="controls.copySetup.legend"></span>
-                    </div>
-                </div>
-
-                <div class="control-group" id="midi-anchor">
-                    <div class="hints" aria-hidden="true"><kbd>M</kbd><kbd>S</kbd></div>
-                    <div class="pill">
-                        <button type="button" class="cap-button cap-button--lamp" id="button-open-midi" data-command="openMidi" data-lamp="off" aria-haspopup="dialog" data-message-label="controls.openMidi.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle class="icon__solid" cx="7.6" cy="12.6" r="1.05"/><circle class="icon__solid" cx="8.9" cy="9.1" r="1.05"/><circle class="icon__solid" cx="12" cy="7.7" r="1.05"/><circle class="icon__solid" cx="15.1" cy="9.1" r="1.05"/><circle class="icon__solid" cx="16.4" cy="12.6" r="1.05"/><path d="M10.4 20.3v-2.2h3.2v2.2"/></svg>
-                        </button>
-                        <button type="button" class="cap-button" id="button-open-settings" data-command="openSettings" aria-haspopup="dialog" data-message-label="controls.openSettings.label">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.4"/><circle cx="9" cy="16.5" r="2.4"/></svg>
-                        </button>
-                    </div>
-                    <div class="legends" aria-hidden="true">
-                        <span data-message="controls.openMidi.legend"></span>
-                        <span data-message="controls.openSettings.legend"></span>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <div class="keybed" id="keybed" role="img" data-message-label="keybed.label">
-        </div>
-    </section>
-    <section class="deck" id="settings-deck" data-message-label="settings.title"></section>
-    </div>
-</main>
-
-<dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title" data-settings="sheet">
-    <div class="sheet__form settings-sheet">
-        <header class="sheet__header">
-            <h2 id="settings-title" data-message="settings.title"></h2>
-            <button type="button" class="sheet__close" id="settings-close" data-message-label="settings.close">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
-            </button>
-        </header>
-        <div class="settings-sheet__body" id="settings-sheet-body">
-            <form class="settings" id="settings-form" novalidate>
-                <div class="settings__fields" id="settings-fields">
-                    <div class="field field--rule" role="group" aria-labelledby="rule-title" aria-describedby="rule-note">
-                        <span class="visually-hidden" id="rule-title" data-message="settings.rule.label"></span>
-                        <span class="rule__caption" id="rule-caption" data-message="settings.rule.neighbors"></span>
-                        <div class="rule__counts" id="rule-counts" aria-hidden="true"></div>
-                        <span class="rule__label rule__label--survive" id="rule-label-survive" data-message="settings.rule.surviveRow"></span>
-                        <div class="rule__row rule__row--survive pill" id="rule-row-survive" role="group" aria-labelledby="rule-label-survive rule-caption"></div>
-                        <span class="rule__label rule__label--born" id="rule-label-born" data-message="settings.rule.bornRow"></span>
-                        <div class="rule__row rule__row--born pill" id="rule-row-born" role="group" aria-labelledby="rule-label-born rule-caption"></div>
-                        <p class="field__note" id="rule-note"></p>
-                    </div>
-                    <div class="field-group field-group--notes">
-                        <div class="field field--intervals">
-                            <label for="setting-intervals" data-message="settings.intervals.label"></label>
-                            <input id="setting-intervals" name="intervals" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-intervals-note">
-                            <p class="field__note" id="setting-intervals-note"></p>
+        <div class="rig" id="rig" data-settings="sheet">
+            <section class="case" id="case" data-orientation="horizontal" data-message-label="case.label">
+                <header class="panel" id="panel">
+                    <div class="panel__status">
+                        <div class="panel__identity">
+                            <svg class="panel__mark" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5z" />
+                                <path d="M12 8 15.5 10v4L12 16 8.5 14v-4z" class="panel__mark-core" />
+                            </svg>
+                            <h1 class="panel__title" data-message="panel.title"></h1>
                         </div>
-                        <div class="field field--mapping" role="group" aria-labelledby="setting-mapping-title">
-                            <span class="visually-hidden" id="setting-mapping-title" data-message="settings.mapping.label"></span>
-                            <label for="setting-coefficient-column" data-message="settings.mapping.column"></label>
-                            <div class="field__controls">
-                                <input id="setting-coefficient-column" name="coefficient-column" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
-                                <label for="setting-coefficient-row" data-message="settings.mapping.row"></label>
-                                <input id="setting-coefficient-row" name="coefficient-row" type="number" inputmode="numeric" step="1" min="-12" max="12" aria-describedby="setting-mapping-note">
+                        <dl class="readout">
+                            <div class="readout__cell">
+                                <dt data-message="readout.generation"></dt>
+                                <dd id="readout-generation"></dd>
                             </div>
-                            <p class="field__note" id="setting-mapping-note"></p>
-                        </div>
-                    </div>
-                    <div class="field-group field-group--faders">
-                        <div class="field field--slider field--density">
-                            <label for="setting-density" data-message="settings.density.label"></label>
-                            <div class="field__controls">
-                                <input id="setting-density" name="density" type="range" min="1" max="100" step="1" aria-describedby="setting-density-note">
-                                <output class="field__value" id="setting-density-value" for="setting-density"></output>
+                            <div class="readout__cell">
+                                <dt data-message="readout.lit"></dt>
+                                <dd id="readout-lit"></dd>
                             </div>
-                            <p class="field__note" id="setting-density-note" data-message="settings.density.note"></p>
-                        </div>
-                        <div class="field field--slider field--arpeggio">
-                            <label for="setting-arpeggio" data-message="settings.arpeggio.label"></label>
-                            <div class="field__controls">
-                                <input id="setting-arpeggio" name="arpeggio" type="range" min="0" max="1" step="0.05" aria-describedby="setting-arpeggio-note">
-                                <output class="field__value" id="setting-arpeggio-value" for="setting-arpeggio"></output>
+                            <div class="readout__cell readout__cell--key">
+                                <dt data-message="readout.key"></dt>
+                                <dd id="readout-key"></dd>
                             </div>
-                            <p class="field__note" id="setting-arpeggio-note" data-message="settings.arpeggio.note"></p>
+                            <div class="readout__cell readout__cell--sound">
+                                <dt data-message="readout.sound"></dt>
+                                <dd id="readout-sound"></dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="controls" id="controls">
+                        <div class="control-group">
+                            <div class="hints" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd></div>
+                            <div class="pill">
+                                <button type="button" class="cap-button" id="button-step-back" data-command="stepBack"
+                                    data-message-label="controls.stepBack.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path class="icon__solid" d="M18 6.5 9.5 12l8.5 5.5z" />
+                                        <path d="M6.5 6.5v11" />
+                                    </svg>
+                                </button>
+                                <button type="button" class="cap-button" id="button-step-silently"
+                                    data-command="stepSilently" data-message-label="controls.stepSilently.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path class="icon__solid" d="M6 6.5 14.5 12 6 17.5z" />
+                                        <path d="M17.5 6.5v11" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="legends" aria-hidden="true">
+                                <span data-message="controls.stepBack.legend"></span>
+                                <span data-message="controls.stepSilently.legend"></span>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="hints" aria-hidden="true"><kbd>Space</kbd><kbd>P</kbd></div>
+                            <div class="pill">
+                                <button type="button" class="cap-button" id="button-play" data-command="play"
+                                    data-message-label="controls.play.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path class="icon__solid" d="M5 6 13.5 12 5 18z" />
+                                        <path d="M16.5 9a4.2 4.2 0 0 1 0 6" />
+                                        <path d="M19 6.5a8 8 0 0 1 0 11" />
+                                    </svg>
+                                </button>
+                                <button type="button" class="cap-button cap-button--lamp" id="button-toggle-autoplay"
+                                    data-command="toggleAutoplay" aria-pressed="false"
+                                    data-message-label="controls.toggleAutoplay.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M16.5 4.5 20 8l-3.5 3.5" />
+                                        <path d="M4 11.5V11a3 3 0 0 1 3-3h13" />
+                                        <path d="M7.5 19.5 4 16l3.5-3.5" />
+                                        <path d="M20 12.5v.5a3 3 0 0 1-3 3H4" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="legends" aria-hidden="true">
+                                <span data-message="controls.play.legend"></span>
+                                <span data-message="controls.toggleAutoplay.legend"></span>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="hints" aria-hidden="true"><kbd>−</kbd><kbd>+</kbd></div>
+                            <div class="pill">
+                                <button type="button" class="cap-button" id="button-slower" data-command="slower"
+                                    data-message-label="controls.slower.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M6.5 12h11" />
+                                    </svg>
+                                </button>
+                                <button type="button" class="cap-button" id="button-faster" data-command="faster"
+                                    data-message-label="controls.faster.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M6.5 12h11M12 6.5v11" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="legends legends--single">
+                                <label class="tempo" for="tempo-entry">
+                                    <input class="tempo__entry" id="tempo-entry" type="text" inputmode="numeric"
+                                        autocomplete="off" spellcheck="false" enterkeyhint="done"
+                                        data-message-label="controls.tempo.label">
+                                    <span class="tempo__unit" data-message="controls.tempo.unit"></span>
+                                </label>
+                                <span class="visually-hidden" id="tempo-announcement" aria-live="polite"></span>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="hints" aria-hidden="true"><kbd>R</kbd><kbd>⌫</kbd></div>
+                            <div class="pill">
+                                <button type="button" class="cap-button" id="button-randomize" data-command="randomize"
+                                    data-message-label="controls.randomize.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="4.5" y="4.5" width="15" height="15" rx="3.5" />
+                                        <circle class="icon__solid" cx="9" cy="9" r="1.2" />
+                                        <circle class="icon__solid" cx="15" cy="9" r="1.2" />
+                                        <circle class="icon__solid" cx="12" cy="12" r="1.2" />
+                                        <circle class="icon__solid" cx="9" cy="15" r="1.2" />
+                                        <circle class="icon__solid" cx="15" cy="15" r="1.2" />
+                                    </svg>
+                                </button>
+                                <button type="button" class="cap-button" id="button-clear" data-command="clear"
+                                    data-message-label="controls.clear.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12 3.5 19.4 7.75v8.5L12 20.5 4.6 16.25v-8.5z" />
+                                        <path d="m9.5 9.5 5 5m0-5-5 5" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="legends" aria-hidden="true">
+                                <span data-message="controls.randomize.legend"></span>
+                                <span data-message="controls.clear.legend"></span>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="hints" aria-hidden="true"><kbd>↵</kbd><kbd>C</kbd></div>
+                            <div class="pill">
+                                <button type="button" class="cap-button" id="button-copy-keys" data-command="copyKeys"
+                                    data-message-label="controls.copyKeys.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" />
+                                        <path
+                                            d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5" />
+                                    </svg>
+                                </button>
+                                <button type="button" class="cap-button" id="button-copy-setup" data-command="copySetup"
+                                    data-message-label="controls.copySetup.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            d="M9 4.5c-2 0-2.5 1-2.5 2.5v2.5c0 1.2-.6 2-2 2.5 1.4.5 2 1.3 2 2.5V17c0 1.5.5 2.5 2.5 2.5" />
+                                        <path
+                                            d="M15 4.5c2 0 2.5 1 2.5 2.5v2.5c0 1.2.6 2 2 2.5-1.4.5-2 1.3-2 2.5V17c0 1.5-.5 2.5-2.5 2.5" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="legends" aria-hidden="true">
+                                <span data-message="controls.copyKeys.legend"></span>
+                                <span data-message="controls.copySetup.legend"></span>
+                            </div>
+                        </div>
+
+                        <div class="control-group" id="midi-anchor">
+                            <div class="hints" aria-hidden="true"><kbd>M</kbd><kbd>S</kbd></div>
+                            <div class="pill">
+                                <button type="button" class="cap-button cap-button--lamp" id="button-open-midi"
+                                    data-command="openMidi" data-lamp="off" aria-haspopup="dialog"
+                                    data-message-label="controls.openMidi.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="8.5" />
+                                        <circle class="icon__solid" cx="7.6" cy="12.6" r="1.05" />
+                                        <circle class="icon__solid" cx="8.9" cy="9.1" r="1.05" />
+                                        <circle class="icon__solid" cx="12" cy="7.7" r="1.05" />
+                                        <circle class="icon__solid" cx="15.1" cy="9.1" r="1.05" />
+                                        <circle class="icon__solid" cx="16.4" cy="12.6" r="1.05" />
+                                        <path d="M10.4 20.3v-2.2h3.2v2.2" />
+                                    </svg>
+                                </button>
+                                <button type="button" class="cap-button" id="button-open-settings"
+                                    data-command="openSettings" aria-haspopup="dialog"
+                                    data-message-label="controls.openSettings.label">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20" />
+                                        <circle cx="15" cy="7.5" r="2.4" />
+                                        <circle cx="9" cy="16.5" r="2.4" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="legends" aria-hidden="true">
+                                <span data-message="controls.openMidi.legend"></span>
+                                <span data-message="controls.openSettings.legend"></span>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <footer class="settings__footer">
-                    <p class="settings__help" id="settings-help" aria-hidden="true"></p>
-                    <button type="button" class="text-button settings__reset" id="settings-reset" data-message="settings.reset"></button>
-                </footer>
-            </form>
-            <section class="advanced" id="settings-advanced" aria-labelledby="settings-advanced-heading">
-                <h3 class="advanced__heading" id="settings-advanced-heading" data-message="settings.advanced.heading"></h3>
-                <div class="field field--code">
-                    <label for="setting-rule" data-message="settings.rule.code"></label>
-                    <input class="rule__code" id="setting-rule" name="rule" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="setting-rule-note">
-                    <p class="field__note" id="setting-rule-note"></p>
-                </div>
-                <div class="field field--midi-options" role="group" aria-labelledby="setting-midi-options-label">
-                    <span class="field__title" id="setting-midi-options-label" data-message="settings.midi.label"></span>
-                    <label class="switch" for="setting-midi-built-in">
-                        <span data-message="settings.midi.builtIn"></span>
-                        <input id="setting-midi-built-in" name="midi-built-in" type="checkbox" role="switch">
-                    </label>
-                    <label class="switch" for="setting-midi-one-note">
-                        <span data-message="settings.midi.oneNote"></span>
-                        <input id="setting-midi-one-note" name="midi-one-note" type="checkbox" role="switch" aria-describedby="setting-midi-options-note">
-                    </label>
-                    <div class="advanced__action">
-                        <button type="button" class="outline-button" id="setting-midi-reconnect" data-message="settings.midi.reconnect" aria-describedby="setting-midi-reconnect-hint"></button>
-                        <p class="advanced__hint" id="setting-midi-reconnect-hint" data-message="settings.midi.reconnectHint"></p>
-                    </div>
-                    <p class="field__note" id="setting-midi-options-note"></p>
+                </header>
+
+                <div class="keybed" id="keybed" role="img" data-message-label="keybed.label">
                 </div>
             </section>
+            <section class="deck" id="settings-deck" data-message-label="settings.title"></section>
         </div>
-        <footer class="sheet__footer sheet__footer--end">
-            <button type="button" class="solid-button" id="settings-done" data-message="settings.done"></button>
-        </footer>
-    </div>
-</dialog>
+    </main>
 
-<dialog class="sheet midi-sheet" id="midi-dialog" aria-labelledby="midi-title">
-    <div class="midi-sheet__body">
-        <header class="sheet__header">
-            <h2 id="midi-title" data-message="midi.title"></h2>
-            <button type="button" class="sheet__close" id="midi-close" data-message-label="midi.close">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
-            </button>
-        </header>
-        <div class="midi-display">
-            <div class="midi-ports" id="midi-ports" role="radiogroup" aria-labelledby="midi-title"></div>
-            <div class="midi-notice" id="midi-notice" aria-live="polite">
-                <p class="midi-notice__text" id="midi-notice-text"></p>
-                <button type="button" class="midi-notice__button" id="midi-connect" data-message="midi.connect"></button>
+    <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title" data-settings="sheet">
+        <div class="sheet__form settings-sheet">
+            <header class="sheet__header">
+                <h2 id="settings-title" data-message="settings.title"></h2>
+                <button type="button" class="sheet__close" id="settings-close" data-message-label="settings.close">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6.5 6.5 11 11m0-11-11 11" />
+                    </svg>
+                </button>
+            </header>
+            <div class="settings-sheet__body" id="settings-sheet-body">
+                <form class="settings" id="settings-form" novalidate>
+                    <div class="settings__fields" id="settings-fields">
+                        <div class="field field--rule" role="group" aria-labelledby="rule-title"
+                            aria-describedby="rule-note">
+                            <span class="visually-hidden" id="rule-title" data-message="settings.rule.label"></span>
+                            <span class="rule__caption" id="rule-caption" data-message="settings.rule.neighbors"></span>
+                            <div class="rule__counts" id="rule-counts" aria-hidden="true"></div>
+                            <span class="rule__label rule__label--survive" id="rule-label-survive"
+                                data-message="settings.rule.surviveRow"></span>
+                            <div class="rule__row rule__row--survive pill" id="rule-row-survive" role="group"
+                                aria-labelledby="rule-label-survive rule-caption"></div>
+                            <span class="rule__label rule__label--born" id="rule-label-born"
+                                data-message="settings.rule.bornRow"></span>
+                            <div class="rule__row rule__row--born pill" id="rule-row-born" role="group"
+                                aria-labelledby="rule-label-born rule-caption"></div>
+                            <p class="field__note" id="rule-note"></p>
+                        </div>
+                        <div class="field-group field-group--notes">
+                            <div class="field field--intervals">
+                                <label for="setting-intervals" data-message="settings.intervals.label"></label>
+                                <input id="setting-intervals" name="intervals" type="text" autocomplete="off"
+                                    autocapitalize="off" spellcheck="false" aria-describedby="setting-intervals-note">
+                                <p class="field__note" id="setting-intervals-note"></p>
+                            </div>
+                            <div class="field field--mapping" role="group" aria-labelledby="setting-mapping-title">
+                                <span class="visually-hidden" id="setting-mapping-title"
+                                    data-message="settings.mapping.label"></span>
+                                <label for="setting-coefficient-column" data-message="settings.mapping.column"></label>
+                                <div class="field__controls">
+                                    <input id="setting-coefficient-column" name="coefficient-column" type="number"
+                                        inputmode="numeric" step="1" min="-12" max="12"
+                                        aria-describedby="setting-mapping-note">
+                                    <label for="setting-coefficient-row" data-message="settings.mapping.row"></label>
+                                    <input id="setting-coefficient-row" name="coefficient-row" type="number"
+                                        inputmode="numeric" step="1" min="-12" max="12"
+                                        aria-describedby="setting-mapping-note">
+                                </div>
+                                <p class="field__note" id="setting-mapping-note"></p>
+                            </div>
+                        </div>
+                        <div class="field-group field-group--faders">
+                            <div class="field field--slider field--density">
+                                <label for="setting-density" data-message="settings.density.label"></label>
+                                <div class="field__controls">
+                                    <input id="setting-density" name="density" type="range" min="1" max="100" step="1"
+                                        aria-describedby="setting-density-note">
+                                    <output class="field__value" id="setting-density-value"
+                                        for="setting-density"></output>
+                                </div>
+                                <p class="field__note" id="setting-density-note" data-message="settings.density.note">
+                                </p>
+                            </div>
+                            <div class="field field--slider field--arpeggio">
+                                <label for="setting-arpeggio" data-message="settings.arpeggio.label"></label>
+                                <div class="field__controls">
+                                    <input id="setting-arpeggio" name="arpeggio" type="range" min="0" max="1"
+                                        step="0.05" aria-describedby="setting-arpeggio-note">
+                                    <output class="field__value" id="setting-arpeggio-value"
+                                        for="setting-arpeggio"></output>
+                                </div>
+                                <p class="field__note" id="setting-arpeggio-note" data-message="settings.arpeggio.note">
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="settings__footer">
+                        <p class="settings__help" id="settings-help" aria-hidden="true"></p>
+                        <button type="button" class="text-button settings__reset" id="settings-reset"
+                            data-message="settings.reset"></button>
+                    </footer>
+                </form>
+                <section class="advanced" id="settings-advanced" aria-labelledby="settings-advanced-heading">
+                    <h3 class="advanced__heading" id="settings-advanced-heading"
+                        data-message="settings.advanced.heading"></h3>
+                    <div class="field field--code">
+                        <label for="setting-rule" data-message="settings.rule.code"></label>
+                        <input class="rule__code" id="setting-rule" name="rule" type="text" autocomplete="off"
+                            autocapitalize="off" spellcheck="false" aria-describedby="setting-rule-note">
+                        <p class="field__note" id="setting-rule-note"></p>
+                    </div>
+                    <div class="field field--midi-options" role="group" aria-labelledby="setting-midi-options-label">
+                        <span class="field__title" id="setting-midi-options-label"
+                            data-message="settings.midi.label"></span>
+                        <label class="switch" for="setting-midi-built-in">
+                            <span data-message="settings.midi.builtIn"></span>
+                            <input id="setting-midi-built-in" name="midi-built-in" type="checkbox" role="switch">
+                        </label>
+                        <label class="switch" for="setting-midi-one-note">
+                            <span data-message="settings.midi.oneNote"></span>
+                            <input id="setting-midi-one-note" name="midi-one-note" type="checkbox" role="switch"
+                                aria-describedby="setting-midi-options-note">
+                        </label>
+                        <div class="advanced__action">
+                            <button type="button" class="outline-button" id="setting-midi-reconnect"
+                                data-message="settings.midi.reconnect"
+                                aria-describedby="setting-midi-reconnect-hint"></button>
+                            <p class="advanced__hint" id="setting-midi-reconnect-hint"
+                                data-message="settings.midi.reconnectHint"></p>
+                        </div>
+                        <p class="field__note" id="setting-midi-options-note"></p>
+                    </div>
+                </section>
+            </div>
+            <footer class="sheet__footer sheet__footer--end">
+                <button type="button" class="solid-button" id="settings-done" data-message="settings.done"></button>
+            </footer>
+        </div>
+    </dialog>
+
+    <dialog class="sheet midi-sheet" id="midi-dialog" aria-labelledby="midi-title">
+        <div class="midi-sheet__body">
+            <header class="sheet__header">
+                <h2 id="midi-title" data-message="midi.title"></h2>
+                <button type="button" class="sheet__close" id="midi-close" data-message-label="midi.close">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6.5 6.5 11 11m0-11-11 11" />
+                    </svg>
+                </button>
+            </header>
+            <div class="pill midi-tabs" id="midi-tabs" role="tablist" aria-labelledby="midi-title">
+                <button type="button" class="cap-button cap-button--lamp" id="midi-tab-output" role="tab"
+                    data-direction="output" data-lamp="off" aria-selected="true" aria-controls="midi-ports-output"><span
+                        data-message="midi.tab.output"></span></button>
+                <button type="button" class="cap-button cap-button--lamp" id="midi-tab-input" role="tab"
+                    data-direction="input" data-lamp="off" aria-selected="false" aria-controls="midi-ports-input"
+                    tabindex="-1"><span data-message="midi.tab.input"></span></button>
+            </div>
+            <div class="midi-display">
+                <div class="midi-ports" id="midi-ports-output" role="radiogroup" aria-labelledby="midi-tab-output">
+                </div>
+                <div class="midi-ports" id="midi-ports-input" role="radiogroup" aria-labelledby="midi-tab-input" hidden>
+                </div>
+                <div class="midi-notice" id="midi-notice" aria-live="polite">
+                    <p class="midi-notice__text" id="midi-notice-text"></p>
+                    <button type="button" class="midi-notice__button" id="midi-connect"
+                        data-message="midi.connect"></button>
+                </div>
+            </div>
+            <div class="midi-channel" role="group" aria-labelledby="midi-channel-label">
+                <span class="midi-channel__label" id="midi-channel-label" data-message="midi.channel"></span>
+                <div class="midi-channel__rows" id="midi-channels"></div>
             </div>
         </div>
-        <div class="midi-channel" role="group" aria-labelledby="midi-channel-label">
-            <span class="midi-channel__label" id="midi-channel-label" data-message="midi.channel"></span>
-            <div class="midi-channel__rows" id="midi-channels"></div>
-        </div>
-    </div>
-</dialog>
+    </dialog>
 
-<dialog class="sheet" id="copy-dialog" aria-labelledby="copy-title">
-    <form method="dialog" class="sheet__form">
-        <header class="sheet__header">
-            <h2 id="copy-title" data-message="copy.dialog.title"></h2>
-        </header>
-        <p class="sheet__note" data-message="copy.dialog.note"></p>
-        <textarea class="sheet__text" id="copy-text" rows="7" readonly spellcheck="false"></textarea>
-        <footer class="sheet__footer sheet__footer--end">
-            <button type="submit" class="solid-button" data-message="copy.dialog.close"></button>
-        </footer>
-    </form>
-</dialog>
+    <dialog class="sheet" id="copy-dialog" aria-labelledby="copy-title">
+        <form method="dialog" class="sheet__form">
+            <header class="sheet__header">
+                <h2 id="copy-title" data-message="copy.dialog.title"></h2>
+            </header>
+            <p class="sheet__note" data-message="copy.dialog.note"></p>
+            <textarea class="sheet__text" id="copy-text" rows="7" readonly spellcheck="false"></textarea>
+            <footer class="sheet__footer sheet__footer--end">
+                <button type="submit" class="solid-button" data-message="copy.dialog.close"></button>
+            </footer>
+        </form>
+    </dialog>
 
-<p class="toast" id="toast" role="status" aria-live="polite"></p>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
-<script type="module" src="js/main.js"></script>
+    <script type="module" src="js/main.js"></script>
 </body>
+
 </html>

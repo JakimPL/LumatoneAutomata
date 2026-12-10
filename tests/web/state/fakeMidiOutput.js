@@ -1,5 +1,5 @@
 /** @typedef {import("../../../web/js/audio/engine.js").Strike} Strike */
-/** @typedef {import("../../../web/js/audio/midiOutput.js").MidiOutput} MidiOutput */
+/** @typedef {import("../../../web/js/midi/output.js").MidiOutput} MidiOutput */
 
 /**
  * A MIDI output that records what it is asked to do.
@@ -11,7 +11,6 @@
  * @property {(string | null)[]} selections Every port selected, in order.
  * @property {number[]} channels Every channel set, in order.
  * @property {boolean[]} oneNoteModes Every switch of one note at a time, in order.
- * @property {number} connections How many times access to MIDI devices was asked for.
  * @property {number} reconnections How many times the selected port was opened afresh.
  */
 
@@ -28,12 +27,8 @@ export function createRecordingMidiOutput(active) {
         selections: [],
         channels: [],
         oneNoteModes: [],
-        connections: 0,
         reconnections: 0,
         output: {
-            async connect() {
-                recording.connections += 1;
-            },
             select(portId) {
                 recording.selections.push(portId);
             },
@@ -59,6 +54,27 @@ export function createRecordingMidiOutput(active) {
             isActive() {
                 return active;
             },
+        },
+    };
+    return recording;
+}
+
+/**
+ * A MIDI connection that counts how many times access to MIDI devices was asked for.
+ * @typedef {Object} RecordingConnection
+ * @property {() => Promise<void>} connect
+ * @property {number} connections
+ */
+
+/**
+ * @returns {RecordingConnection}
+ */
+export function createRecordingConnection() {
+    /** @type {RecordingConnection} */
+    const recording = {
+        connections: 0,
+        async connect() {
+            recording.connections += 1;
         },
     };
     return recording;

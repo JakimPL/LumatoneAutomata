@@ -9,7 +9,6 @@
  */
 
 const NO_PORT_VALUE = "";
-const GROUP_NAME = "midi-port";
 const ROW_CLASS = "midi-port";
 const ALERT_CLASS = "midi-port--alert";
 const CHOSEN_CLASS = "is-chosen";
@@ -32,9 +31,10 @@ function holdsChoice(row) {
 
 /**
  * @param {PortRow} row
+ * @param {string} groupName Name shared by the choices of one list.
  * @returns {HTMLElement} A line the person can choose, or a plain line.
  */
-function buildRow(row) {
+function buildRow(row, groupName) {
     const element = document.createElement(row.selectable ? "label" : "p");
     const text = document.createElement("span");
     text.textContent = row.text;
@@ -43,7 +43,7 @@ function buildRow(row) {
     if (row.selectable) {
         const input = document.createElement("input");
         input.type = "radio";
-        input.name = GROUP_NAME;
+        input.name = groupName;
         input.value = row.portId ?? NO_PORT_VALUE;
         element.append(input);
     } else {
@@ -60,10 +60,11 @@ function buildRow(row) {
  * time. Keyboard focus stays on its line while ports come and go.
  * @param {Object} parts
  * @param {HTMLElement} parts.container Receives the lines.
+ * @param {string} parts.groupName Name shared by the choices of this list, unique on the page.
  * @param {(portId: string | null) => void} parts.onChoice
  * @returns {PortList}
  */
-export function createPortList({ container, onChoice }) {
+export function createPortList({ container, groupName, onChoice }) {
     let shownStructure = "";
 
     container.addEventListener("change", (event) => {
@@ -102,7 +103,7 @@ export function createPortList({ container, onChoice }) {
             const focusedValue = readFocusedValue();
             if (rebuilds) {
                 shownStructure = structure;
-                container.replaceChildren(...rows.map(buildRow));
+                container.replaceChildren(...rows.map((row) => buildRow(row, groupName)));
             }
             rows.forEach((row, index) => {
                 const element = container.children[index];

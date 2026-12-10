@@ -7,22 +7,29 @@ import { computeNoteValues } from "../music/layout.js";
 /** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
 
 /** @typedef {"piano" | "synth"} SoundSource */
-/** @typedef {import("../audio/midiOutput.js").MidiPort} MidiPort */
-/** @typedef {import("../audio/midiOutput.js").MidiStatus} MidiStatus */
+/** @typedef {import("../midi/connection.js").MidiPorts} MidiPorts */
+/** @typedef {import("../midi/connection.js").MidiStatus} MidiStatus */
 
 /**
- * Where the notes go besides the built-in sound.
- * @typedef {Object} MidiState
- * @property {MidiStatus} status
- * @property {MidiPort[]} ports Output ports the browser offers.
- * @property {string | null} portId Port the notes are sent to, or null for none.
- * @property {string | null} portName Name of that port, used to find it again after a restart.
- * @property {number} channel MIDI channel from 0 to 15.
- * @property {boolean} builtInSound Whether the page plays the notes itself as well.
- * @property {boolean} oneNoteAtATime Whether each note ends as the next starts, for monophonic synthesizers.
+ * The port a person chose for one direction of MIDI.
+ * @typedef {Object} MidiPortChoice
+ * @property {string | null} portId Port in use, or null for none.
+ * @property {string | null} portName Name of the chosen port, used to find it again after a restart.
  * @property {string | null} unavailablePortId
  *   Port that failed to open or take notes, for example because another program holds it; it is chosen again only
  *   by the person.
+ */
+
+/**
+ * Where the notes go besides the built-in sound, and where notes come from besides the pointer.
+ * @typedef {Object} MidiState
+ * @property {MidiStatus} status
+ * @property {MidiPorts} ports Ports the browser offers.
+ * @property {MidiPortChoice} output Port the notes are sent to.
+ * @property {MidiPortChoice} input Port whose notes light keys.
+ * @property {number} channel MIDI channel of the output from 0 to 15.
+ * @property {boolean} builtInSound Whether the page plays the notes itself as well.
+ * @property {boolean} oneNoteAtATime Whether each note ends as the next starts, for monophonic synthesizers.
  */
 
 /**
@@ -61,6 +68,9 @@ import { computeNoteValues } from "../music/layout.js";
  * @property {SoundSource} soundSource
  * @property {MidiState} midi
  */
+
+/** @type {MidiPortChoice} */
+export const NO_PORT_CHOICE = Object.freeze({ portId: null, portName: null, unavailablePortId: null });
 
 /**
  * @param {AppConfig} config
@@ -102,13 +112,12 @@ export function createInitialState(config, keyField, randomSource) {
         soundSource: "synth",
         midi: {
             status: "idle",
-            ports: [],
-            portId: null,
-            portName: null,
+            ports: { output: [], input: [] },
+            output: NO_PORT_CHOICE,
+            input: NO_PORT_CHOICE,
             channel: 0,
             builtInSound: true,
             oneNoteAtATime: false,
-            unavailablePortId: null,
         },
     };
 }

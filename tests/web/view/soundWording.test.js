@@ -18,8 +18,8 @@ describe("Sending the notes to MIDI alone scenario", () => {
     });
 
     it("keeps naming the built-in sound while it plays next to MIDI", () => {
-        actions.receivePorts("ready", [SYNTHESIZER]);
-        actions.selectPort(SYNTHESIZER.id);
+        actions.receivePorts("ready", { output: [SYNTHESIZER], input: [] });
+        actions.selectPort("output", SYNTHESIZER.id);
         assert.equal(readSound(), getMessage("readout.sound.synth"));
     });
 
@@ -29,7 +29,7 @@ describe("Sending the notes to MIDI alone scenario", () => {
     });
 
     it("returns to the built-in sound when the port goes away", () => {
-        actions.receivePorts("ready", []);
+        actions.receivePorts("ready", { output: [], input: [] });
         assert.equal(readSound(), getMessage("readout.sound.synth"));
     });
 });
@@ -48,8 +48,8 @@ describe("listSoundNames", () => {
         const shown = [describeSound(store.getState())];
         store.setState({ soundSource: "piano" });
         shown.push(describeSound(store.getState()));
-        actions.receivePorts("ready", [SYNTHESIZER]);
-        actions.selectPort(SYNTHESIZER.id);
+        actions.receivePorts("ready", { output: [SYNTHESIZER], input: [] });
+        actions.selectPort("output", SYNTHESIZER.id);
         actions.setBuiltInSound(false);
         shown.push(describeSound(store.getState()));
         const names = listSoundNames();

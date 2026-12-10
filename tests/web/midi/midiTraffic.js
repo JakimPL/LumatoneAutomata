@@ -1,4 +1,4 @@
-/** @typedef {import("../../../web/js/audio/midiSchedule.js").TimedMessage} TimedMessage */
+/** @typedef {import("../../../web/js/midi/schedule.js").TimedMessage} TimedMessage */
 
 const STATUS_MASK = 0xf0;
 const CHANNEL_MASK = 0x0f;

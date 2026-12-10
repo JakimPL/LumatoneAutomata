@@ -2,8 +2,11 @@
 
 import { formatMessage, getMessage } from "../../messages.js";
 
-/** @typedef {import("../../audio/midiOutput.js").MidiStatus} MidiStatus */
+/** @typedef {import("../../midi/connection.js").MidiDirection} MidiDirection */
+/** @typedef {import("../../midi/connection.js").MidiPort} MidiPort */
+/** @typedef {import("../../midi/connection.js").MidiStatus} MidiStatus */
 /** @typedef {import("../../messages.js").MessageKey} MessageKey */
+/** @typedef {import("../../state/appState.js").MidiPortChoice} MidiPortChoice */
 /** @typedef {import("../../state/appState.js").MidiState} MidiState */
 
 /**
@@ -40,12 +43,15 @@ const NOTICES = Object.freeze({
 
 const ALERT_STATUSES = new Set(["denied", "insecure", "unsupported"]);
 
+/** @type {readonly MidiDirection[]} */
+const DIRECTIONS = Object.freeze(["output", "input"]);
+
 /**
- * @param {MidiState} midi
- * @returns {boolean} Whether the person chose a port that takes no notes at this moment.
+ * @param {MidiPortChoice} choice
+ * @returns {boolean} Whether the person chose a port that is out of use at this moment.
  */
-function awaitsChosenPort(midi) {
-    return midi.portId === null && midi.portName !== null;
+function awaitsChosenPort(choice) {
+    return choice.portId === null && choice.portName !== null;
 }
 
 /**
@@ -57,43 +63,48 @@ export function describeMidiNotice(midi) {
 }
 
 /**
- * Lists the lines of the port list: no port, every port the browser offers,
- * and the chosen port when it is away. A list with no ports to offer says so.
+ * Lists the lines of the port list of one direction: no port, every port the
+ * browser offers, and the chosen port when it is away. A list with no ports to
+ * offer says so.
  * @param {MidiState} midi
+ * @param {MidiDirection} direction
  * @returns {PortRow[]}
  */
-export function listPortRows(midi) {
-    const awaited = awaitsChosenPort(midi);
-    const busyPort = midi.ports.find((port) => port.id === midi.unavailablePortId);
+export function listPortRows(midi, direction) {
+    /** @type {MidiPort[]} */
+    const ports = midi.ports[direction];
+    const choice = midi[direction];
+    const awaited = awaitsChosenPort(choice);
+    const busyPort = ports.find((port) => port.id === choice.unavailablePortId);
     /** @type {PortRow[]} */
     const rows = [
         {
             text: getMessage("midi.port.off"),
             portId: null,
             selectable: true,
-            chosen: midi.portId === null && !awaited,
+            chosen: choice.portId === null && !awaited,
             alert: false,
         },
     ];
-    for (const port of midi.ports) {
+    for (const port of ports) {
         const busy = port === busyPort;
         rows.push({
             text: busy ? formatMessage("midi.port.busy", { name: port.name }) : port.name,
             portId: port.id,
             selectable: true,
-            chosen: port.id === midi.portId || busy,
+            chosen: port.id === choice.portId || busy,
             alert: busy,
         });
     }
     if (awaited && busyPort === undefined) {
         rows.push({
-            text: formatMessage("midi.port.lost", { name: String(midi.portName) }),
+            text: formatMessage("midi.port.lost", { name: String(choice.portName) }),
             portId: null,
             selectable: false,
             chosen: true,
             alert: true,
         });
-    } else if (midi.ports.length === 0) {
+    } else if (ports.length === 0) {
         rows.push({
             text: getMessage("midi.ports.none"),
             portId: null,
@@ -107,11 +118,25 @@ export function listPortRows(midi) {
 
 /**
  * @param {MidiState} midi
- * @returns {MidiLamp}
+ * @param {MidiDirection} direction
+ * @returns {MidiLamp} The lamp of one direction: its port in use, or its chosen port out of reach.
  */
-export function readMidiLamp(midi) {
-    if (midi.portId !== null) {
+export function readPortLamp(midi, direction) {
+    const choice = midi[direction];
+    if (choice.portId !== null) {
         return "on";
     }
-    return ALERT_STATUSES.has(midi.status) || (midi.status === "ready" && awaitsChosenPort(midi)) ? "alert" : "off";
+    return midi.status === "ready" && awaitsChosenPort(choice) ? "alert" : "off";
+}
+
+/**
+ * @param {MidiState} midi
+ * @returns {MidiLamp} The lamp for MIDI as a whole: a matter that needs the person comes first, then a port in use.
+ */
+export function readMidiLamp(midi) {
+    const lamps = DIRECTIONS.map((direction) => readPortLamp(midi, direction));
+    if (ALERT_STATUSES.has(midi.status) || lamps.includes("alert")) {
+        return "alert";
+    }
+    return lamps.includes("on") ? "on" : "off";
 }

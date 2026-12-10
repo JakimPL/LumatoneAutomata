@@ -14,7 +14,8 @@ import { createRuleCodeField } from "./ruleCodeField.js";
 /**
  * Connects the advanced settings to the state: the rule as text and the MIDI
  * choices that apply once a port is chosen. Those choices stay in view at all
- * times and take entries only while a port is chosen.
+ * times; the output switches take entries while an output port is in use, and
+ * Reconnect while a port of either direction is chosen.
  * @param {Object} dependencies
  * @param {AppStore} dependencies.store
  * @param {Actions} dependencies.actions
@@ -43,10 +44,10 @@ export function attachAdvancedSettings({ store, actions, midiActions }) {
      * @returns {void}
      */
     function showMidiOptions(midi, arpeggio) {
-        const portChosen = midi.portId !== null;
+        const portChosen = midi.output.portId !== null;
         builtInInput.disabled = !portChosen;
         oneNoteInput.disabled = !portChosen;
-        reconnectButton.disabled = !portChosen;
+        reconnectButton.disabled = midi.output.portName === null && midi.input.portName === null;
         builtInInput.checked = midi.builtInSound;
         oneNoteInput.checked = midi.oneNoteAtATime;
         if (portChosen && midi.oneNoteAtATime && arpeggio === 0) {

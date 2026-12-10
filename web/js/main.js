@@ -1,10 +1,13 @@
 // @ts-check
 
 import { createAudioEngine } from "./audio/engine.js";
-import { createMidiOutput, readBrowserMidiEnvironment } from "./audio/midiOutput.js";
 import { SampleLoadError, loadPianoSamples } from "./audio/sampler.js";
 import { loadConfig } from "./config/loader.js";
 import { createKeyField } from "./keyfield/factory.js";
+import { createMidiConnection, readBrowserMidiEnvironment } from "./midi/connection.js";
+import { createEchoLog } from "./midi/echoLog.js";
+import { createMidiInput } from "./midi/input.js";
+import { createMidiOutput, readBrowserMidiClock } from "./midi/output.js";
 import { createActions } from "./state/actions.js";
 import { createInitialState } from "./state/appState.js";
 import { startAutoplay } from "./state/autoplay.js";
@@ -66,14 +69,28 @@ async function start() {
     const keyField = createKeyField(keyFieldDefinition);
     const store = createStore(createInitialState(config, keyField, Math.random));
     const audioEngine = createAudioEngine();
-    const midiOutput = createMidiOutput({
+    const connection = createMidiConnection({
         environment: readBrowserMidiEnvironment(),
         onPortsChange: (status, ports) => midiActions.receivePorts(status, ports),
-        onPortFailure: (portId) => midiActions.markPortUnavailable(portId),
+    });
+    const echoLog = createEchoLog();
+    const midiOutput = createMidiOutput({
+        connection,
+        clock: readBrowserMidiClock(),
+        echoLog,
+        onPortFailure: (portId) => midiActions.markPortUnavailable("output", portId),
+    });
+    const midiInput = createMidiInput({
+        connection,
+        echoLog,
+        onNote: (note) => actions.toggleNote(note),
+        onPortFailure: (portId) => midiActions.markPortUnavailable("input", portId),
     });
     const midiActions = createMidiActions({
         store,
+        connection,
         midiOutput,
+        midiInput,
         preferences: createMidiPreferenceStore(() => window.localStorage),
     });
     const actions = createActions({ store, keyField, config, audioEngine, midiOutput, randomSource: Math.random });

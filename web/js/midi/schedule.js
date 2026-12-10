@@ -1,6 +1,6 @@
 // @ts-check
 
-/** @typedef {import("./engine.js").Strike} Strike */
+/** @typedef {import("../audio/engine.js").Strike} Strike */
 
 /**
  * A note sent to a MIDI port that has not been ended yet.
@@ -24,6 +24,14 @@
  * @property {HeldNote[]} held
  */
 
+/**
+ * The messages that sound the note of a clicked key and the notes sounding after it.
+ * @typedef {Object} ClickedNotePlan
+ * @property {TimedMessage[]} messages
+ * @property {HeldNote[]} held Notes of the chord that keep sounding.
+ * @property {HeldNote} clicked The note of the clicked key, which sounds until it is ended.
+ */
+
 export const MIDI_CHANNEL_COUNT = 16;
 const NOTE_ON = 0x90;
 const NOTE_OFF = 0x80;
@@ -33,6 +41,18 @@ const LOWEST_VELOCITY = 1;
 const HIGHEST_VELOCITY = 127;
 const MILLISECONDS_PER_SECOND = 1000;
 const RETRIGGER_GAP_MILLISECONDS = 1;
+const STATUS_MASK = 0xf0;
+const NOTE_ON_LENGTH = 3;
+
+/**
+ * @param {ArrayLike<number>} data A MIDI message.
+ * @returns {number | null} The note a note-on strikes, or null for any other message, a note-on of velocity 0
+ *   included, which ends its note.
+ */
+export function readStruckNote(data) {
+    const struck = data.length >= NOTE_ON_LENGTH && (data[0] & STATUS_MASK) === NOTE_ON && data[2] > 0;
+    return struck ? data[1] : null;
+}
 
 /**
  * @param {number} channel
@@ -161,16 +181,40 @@ export function planChord({ held, strikes, chordTime, velocity, channel, oneNote
 }
 
 /**
- * Plans a single note that sounds for a while on its own.
- * @param {number} note
- * @param {number} onTime
- * @param {number} offTime
- * @param {number} velocity
- * @param {number} channel
- * @returns {TimedMessage[]}
+ * Plans the note of a clicked key. The note of the previous clicked key ends
+ * as the new one starts, so clicked notes follow each other the way a
+ * monophonic synthesizer expects them. A chord note of the same pitch ends as
+ * well, so the note is struck afresh; one note at a time ends every chord note.
+ * A note of the same pitch that starts later than requested moves the new
+ * start past it.
+ * @param {Object} click
+ * @param {HeldNote[]} click.held Notes of the chord still sounding.
+ * @param {HeldNote | null} click.clicked The note of the previous clicked key while it sounds.
+ * @param {number} click.note
+ * @param {number} click.onTime Requested start, in milliseconds on the `performance.now()` clock.
+ * @param {number} click.velocity MIDI velocity of the note.
+ * @param {number} click.channel MIDI channel from 0 to 15.
+ * @param {boolean} click.oneNoteAtATime Whether every chord note ends as the clicked note starts.
+ * @returns {ClickedNotePlan}
  */
-export function planSingleNote(note, onTime, offTime, velocity, channel) {
-    return [noteOn(channel, note, toNoteVelocity(velocity), onTime), noteOff(channel, note, endAfter(onTime, offTime))];
+export function planClickedNote({ held, clicked, note, onTime, velocity, channel, oneNoteAtATime }) {
+    const endingChordNotes = oneNoteAtATime ? held : held.filter((heldNote) => heldNote.note === note);
+    const ending = clicked === null ? endingChordNotes : [...endingChordNotes, clicked];
+    const startTime = Math.max(
+        onTime,
+        ...ending
+            .filter((endingNote) => endingNote.note === note)
+            .map((endingNote) => endingNote.onTime + 2 * RETRIGGER_GAP_MILLISECONDS),
+    );
+    const messages = ending.map((endingNote) =>
+        noteOff(channel, endingNote.note, endAfter(endingNote.onTime, startTime - RETRIGGER_GAP_MILLISECONDS)),
+    );
+    messages.push(noteOn(channel, note, toNoteVelocity(velocity), startTime));
+    return {
+        messages,
+        held: held.filter((heldNote) => !endingChordNotes.includes(heldNote)),
+        clicked: { note, onTime: startTime, delayMilliseconds: 0 },
+    };
 }
 
 /**

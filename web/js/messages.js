@@ -36,7 +36,7 @@ export const MESSAGES = Object.freeze({
     "controls.copySetup.legend": "Setup",
     "controls.copySetup.label": "Copy the full setup as JSON (C)",
     "controls.openMidi.legend": "MIDI",
-    "controls.openMidi.label": "MIDI output (M)",
+    "controls.openMidi.label": "MIDI output and input (M)",
     "controls.openSettings.legend": "More",
     "controls.openSettings.label": "Settings (S)",
 
@@ -48,8 +48,10 @@ export const MESSAGES = Object.freeze({
     "copy.dialog.note": "The browser blocked the clipboard. Select the text below and copy it yourself.",
     "copy.dialog.close": "Done",
 
-    "midi.title": "MIDI output",
-    "midi.close": "Close MIDI output",
+    "midi.title": "MIDI",
+    "midi.close": "Close MIDI",
+    "midi.tab.output": "Output",
+    "midi.tab.input": "Input",
     "midi.connect": "Find MIDI devices",
     "midi.notice.pending": "Waiting for permission…",
     "midi.notice.denied": "Permission was declined",

@@ -1,11 +1,12 @@
 // @ts-check
 
-import { MIDI_CHANNEL_COUNT } from "../../audio/midiSchedule.js";
+import { MIDI_CHANNEL_COUNT } from "../../midi/schedule.js";
 import { formatMessage } from "../../messages.js";
 
 /**
  * @typedef {Object} ChannelPads
  * @property {(channel: number) => void} show Lights the lamp of the channel in use.
+ * @property {(disabled: boolean) => void} setDisabled Takes the buttons out of use, or back into use.
  */
 
 const PADS_PER_ROW = 8;
@@ -50,6 +51,11 @@ export function createChannelPads({ container, onChoice }) {
             }
             shownChannel = channel;
             pads.forEach((pad, index) => pad.setAttribute("aria-pressed", String(index === channel)));
+        },
+        setDisabled(disabled) {
+            pads.forEach((pad) => {
+                pad.disabled = disabled;
+            });
         },
     };
 }

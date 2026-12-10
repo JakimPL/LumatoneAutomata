@@ -4,18 +4,19 @@ import { describe, it } from "node:test";
 import {
     MIDI_CHANNEL_COUNT,
     planChord,
+    planClickedNote,
     planRelease,
     planReset,
     planSilence,
-    planSingleNote,
-} from "../../../web/js/audio/midiSchedule.js";
+    readStruckNote,
+} from "../../../web/js/midi/schedule.js";
 import { describeMessages, findSoundingNotes, readChannels, readVelocities } from "./midiTraffic.js";
 
 const CHORD_TIME = 1000;
 const VELOCITY = 80;
 
 /** @typedef {import("../../../web/js/audio/engine.js").Strike} Strike */
-/** @typedef {import("../../../web/js/audio/midiSchedule.js").HeldNote} HeldNote */
+/** @typedef {import("../../../web/js/midi/schedule.js").HeldNote} HeldNote */
 
 /**
  * @param {HeldNote[]} held
@@ -110,13 +111,48 @@ describe("planChord messages", () => {
     });
 });
 
-describe("planSingleNote", () => {
-    it("starts and ends the note at the given times", () => {
-        assert.deepEqual(describeMessages(planSingleNote(60, 1000, 1600, VELOCITY, 0)), ["on 60 at 1000", "off 60 at 1600"]);
+/**
+ * @param {HeldNote[]} held
+ * @param {HeldNote | null} clicked
+ * @param {number} note
+ * @param {boolean} oneNoteAtATime
+ */
+function planClickOnFirstChannel(held, clicked, note, oneNoteAtATime) {
+    return planClickedNote({ held, clicked, note, onTime: CHORD_TIME, velocity: VELOCITY, channel: 0, oneNoteAtATime });
+}
+
+describe("planClickedNote", () => {
+    const chordNotes = [
+        { note: 60, onTime: 500, delayMilliseconds: 0 },
+        { note: 64, onTime: 500, delayMilliseconds: 0 },
+    ];
+
+    it("starts the note at the requested time and keeps it sounding", () => {
+        const plan = planClickOnFirstChannel([], null, 60, false);
+        assert.deepEqual(describeMessages(plan.messages), ["on 60 at 1000"]);
+        assert.deepEqual(plan.clicked, { note: 60, onTime: 1000, delayMilliseconds: 0 });
     });
 
-    it("ends the note after it starts when asked to end earlier", () => {
-        assert.deepEqual(describeMessages(planSingleNote(60, 1000, 900, VELOCITY, 0)), ["on 60 at 1000", "off 60 at 1001"]);
+    it("ends the previous clicked note just before the new one", () => {
+        const plan = planClickOnFirstChannel([], { note: 64, onTime: 500, delayMilliseconds: 0 }, 60, false);
+        assert.deepEqual(describeMessages(plan.messages), ["off 64 at 999", "on 60 at 1000"]);
+    });
+
+    it("strikes a chord note of the same pitch afresh and leaves the others sounding", () => {
+        const plan = planClickOnFirstChannel(chordNotes, null, 60, false);
+        assert.deepEqual(describeMessages(plan.messages), ["off 60 at 999", "on 60 at 1000"]);
+        assert.deepEqual(plan.held, [chordNotes[1]]);
+    });
+
+    it("ends every chord note one note at a time", () => {
+        const plan = planClickOnFirstChannel(chordNotes, null, 67, true);
+        assert.deepEqual(describeMessages(plan.messages), ["off 60 at 999", "off 64 at 999", "on 67 at 1000"]);
+        assert.deepEqual(plan.held, []);
+    });
+
+    it("moves the start past a note of the same pitch that starts later", () => {
+        const plan = planClickOnFirstChannel([], { note: 60, onTime: 1005, delayMilliseconds: 0 }, 60, false);
+        assert.deepEqual(describeMessages(plan.messages), ["off 60 at 1006", "on 60 at 1007"]);
     });
 });
 
@@ -162,5 +198,19 @@ describe("planReset", () => {
         const messages = planReset(1000);
         assert.equal(readChannels(messages).size, MIDI_CHANNEL_COUNT);
         assert.ok(describeMessages(messages).every((text) => text === "all off at 1000"));
+    });
+});
+
+describe("readStruckNote", () => {
+    it("reads the note of a note-on on any channel", () => {
+        assert.equal(readStruckNote([0x90, 60, 100]), 60);
+        assert.equal(readStruckNote([0x9f, 61, 1]), 61);
+    });
+
+    it("reads no note from a note-on of velocity 0, a note-off or another message", () => {
+        assert.equal(readStruckNote([0x90, 60, 0]), null);
+        assert.equal(readStruckNote([0x80, 60, 64]), null);
+        assert.equal(readStruckNote([0xb0, 123, 0]), null);
+        assert.equal(readStruckNote([0xf8]), null);
     });
 });

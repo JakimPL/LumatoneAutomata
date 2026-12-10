@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { parseConfig } from "../../../web/js/config/loader.js";
 import { createActions } from "../../../web/js/state/actions.js";
 import { createInitialState } from "../../../web/js/state/appState.js";
+import { findKeysOfNote } from "../../../web/js/music/noteKeys.js";
 import { createStore } from "../../../web/js/state/store.js";
 import { SMALL_FIELD, SMALL_FIELD_CENTER, readRawConfig } from "../fixtures.js";
 import { FAKE_OUTPUT_LATENCY_SECONDS, createRecordingAudioEngine } from "./fakeAudioEngine.js";
@@ -101,6 +102,55 @@ describe("Painting and playing scenario", () => {
     });
 });
 
+describe("Playing keys from a MIDI controller scenario", () => {
+    const { store, audio, actions } = openSession(WITHOUT_MIDI);
+    const note = store.getState().noteValues[SMALL_FIELD_CENTER];
+    const keys = findKeysOfNote(store.getState().noteValues, note);
+    const readKeys = () => keys.map((index) => store.getState().cells[index]);
+
+    it("plays a note that several keys share", () => {
+        assert.ok(keys.length > 1);
+    });
+
+    it("lights every key of the note and sounds the note once", () => {
+        actions.toggleNote(note);
+        assert.deepEqual(readKeys(), keys.map(() => 1));
+        assert.deepEqual(audio.notes, [note]);
+        assert.deepEqual(store.getState().chord?.cells, keys);
+        assert.equal(countLit(store), keys.length);
+    });
+
+    it("darkens every key of the note silently once all are lit", () => {
+        actions.toggleNote(note);
+        assert.deepEqual(readKeys(), keys.map(() => 0));
+        assert.deepEqual(audio.notes, [note]);
+    });
+
+    it("lights the remaining keys when some are lit", () => {
+        actions.paintCell(keys[0], true);
+        actions.toggleNote(note);
+        assert.deepEqual(readKeys(), keys.map(() => 1));
+        assert.deepEqual(audio.notes, [note, note, note]);
+    });
+
+    it("leaves the keys of other notes alone", () => {
+        assert.equal(countLit(store), keys.length);
+    });
+
+    it("runs no generation", () => {
+        assert.equal(store.getState().generation, 0);
+        assert.deepEqual(audio.chords, []);
+    });
+
+    it("does nothing for a note the keyboard lacks", () => {
+        const cells = store.getState().cells;
+        const notesBefore = audio.notes.length;
+        actions.toggleNote(127);
+        assert.equal(store.getState().cells, cells);
+        assert.equal(audio.notes.length, notesBefore);
+    });
+});
+
 describe("Tempo scenario", () => {
     const { store, actions } = openSession(WITHOUT_MIDI);
 
@@ -133,6 +183,18 @@ describe("Tempo scenario", () => {
 
 describe("Playing to a MIDI port alone scenario", () => {
     const { store, audio, midi, actions } = openSession({ portActive: true, builtInSound: false });
+
+    it("sends the note of keys a controller lights to the port alone", () => {
+        const note = store.getState().noteValues[SMALL_FIELD_CENTER];
+        actions.toggleNote(note);
+        actions.toggleNote(note);
+        assert.deepEqual(
+            midi.notes.map((sent) => sent.note),
+            [note],
+        );
+        assert.deepEqual(audio.notes, []);
+        midi.notes.length = 0;
+    });
 
     it("sends the note of a painted key to the port alone", () => {
         actions.paintCell(SMALL_FIELD_CENTER, true);

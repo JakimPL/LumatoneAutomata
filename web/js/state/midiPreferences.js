@@ -1,12 +1,17 @@
 // @ts-check
 
-import { MIDI_CHANNEL_COUNT } from "../audio/midiSchedule.js";
+import { MIDI_CHANNEL_COUNT } from "../midi/schedule.js";
 
 /** @typedef {import("./appState.js").MidiState} MidiState */
 
 /**
  * The MIDI choices remembered between visits.
- * @typedef {Pick<MidiState, "portName" | "channel" | "builtInSound" | "oneNoteAtATime">} MidiPreferences
+ * @typedef {Object} MidiPreferences
+ * @property {string | null} outputPortName
+ * @property {string | null} inputPortName
+ * @property {number} channel
+ * @property {boolean} builtInSound
+ * @property {boolean} oneNoteAtATime
  */
 
 /**
@@ -34,9 +39,10 @@ function isStorageFailure(error) {
  */
 function readPreferences(stored) {
     const record = typeof stored === "object" && stored !== null ? /** @type {Record<string, unknown>} */ (stored) : {};
-    const { portName, channel, builtInSound, oneNoteAtATime } = record;
+    const { portName, inputPortName, channel, builtInSound, oneNoteAtATime } = record;
     return {
-        portName: typeof portName === "string" ? portName : null,
+        outputPortName: typeof portName === "string" ? portName : null,
+        inputPortName: typeof inputPortName === "string" ? inputPortName : null,
         channel:
             typeof channel === "number" && Number.isInteger(channel) && channel >= 0 && channel < MIDI_CHANNEL_COUNT
                 ? channel
@@ -82,7 +88,8 @@ export function createMidiPreferenceStore(openStorage) {
         },
         save(midi) {
             const text = JSON.stringify({
-                portName: midi.portName,
+                portName: midi.output.portName,
+                inputPortName: midi.input.portName,
                 channel: midi.channel,
                 builtInSound: midi.builtInSound,
                 oneNoteAtATime: midi.oneNoteAtATime,

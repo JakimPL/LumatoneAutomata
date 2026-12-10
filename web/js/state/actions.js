@@ -4,12 +4,13 @@ import { createRandomCells, stepCells } from "../automaton/grid.js";
 import { parseRule } from "../automaton/rules.js";
 import { arrangeChord, mergeUnisons } from "../music/chord.js";
 import { computeNoteValues } from "../music/layout.js";
+import { findKeysOfNote, isEveryKeyLit } from "../music/noteKeys.js";
 import { isPlayableNote } from "../music/noteNames.js";
 import { chordNoteVelocity } from "../audio/loudness.js";
 import { createDefaultSettings } from "./appState.js";
 
 /** @typedef {import("../audio/engine.js").AudioEngine} AudioEngine */
-/** @typedef {import("../audio/midiOutput.js").MidiOutput} MidiOutput */
+/** @typedef {import("../midi/output.js").MidiOutput} MidiOutput */
 /** @typedef {import("../config/loader.js").AppConfig} AppConfig */
 /** @typedef {import("../keyfield/keyfield.js").KeyField} KeyField */
 /** @typedef {import("./appState.js").AppState} AppState */
@@ -31,6 +32,9 @@ import { createDefaultSettings } from "./appState.js";
  * @property {(change: number) => void} changeTempo
  * @property {(tempo: number) => void} setTempo Adopts a tempo, kept within the playable range.
  * @property {(index: number, lit: boolean) => void} paintCell Lights or darkens a key; a key that lights up sounds its note.
+ * @property {(note: number) => void} toggleNote
+ *   Acts on every key of the note as a click: lights them all, and sounds the note once, while any of them is dark;
+ *   darkens them all when every one is lit already.
  * @property {(index: number | null) => void} hoverCell
  * @property {(changes: Partial<Settings>) => void} updateSettings
  * @property {() => void} resetSettings
@@ -143,6 +147,19 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
         };
     }
 
+    /**
+     * Sounds a note once for keys that light up, the way a click does.
+     * @param {AppState} state
+     * @param {number[]} keys Keys of the note that light up.
+     * @param {number} note
+     * @returns {PlayedChord}
+     */
+    function soundLitKeys(state, keys, note) {
+        const startsInSeconds = playsBuiltInSound(state) ? audioEngine.playNote(note) : 0;
+        midiOutput.playNote(note, startsInSeconds, chordNoteVelocity(1));
+        return { cells: keys, delaysSeconds: keys.map(() => 0), startsInSeconds, interrupts: false };
+    }
+
     return {
         play(leadSeconds) {
             const state = store.getState();
@@ -213,13 +230,24 @@ export function createActions({ store, keyField, config, audioEngine, midiOutput
                 store.setState({ cells });
                 return;
             }
-            const builtInSound = playsBuiltInSound(state);
-            const startsInSeconds = builtInSound ? audioEngine.playNote(note) : 0;
-            midiOutput.playNote(note, startsInSeconds, chordNoteVelocity(1));
-            store.setState({
-                cells,
-                chord: { cells: [index], delaysSeconds: [0], startsInSeconds, interrupts: false },
+            store.setState({ cells, chord: soundLitKeys(state, [index], note) });
+        },
+        toggleNote(note) {
+            const state = store.getState();
+            const keys = findKeysOfNote(state.noteValues, note);
+            if (keys.length === 0) {
+                return;
+            }
+            const lit = !isEveryKeyLit(state.cells, keys);
+            const cells = state.cells.slice();
+            keys.forEach((index) => {
+                cells[index] = lit ? 1 : 0;
             });
+            if (!lit || !isPlayableNote(note)) {
+                store.setState({ cells });
+                return;
+            }
+            store.setState({ cells, chord: soundLitKeys(state, keys, note) });
         },
         hoverCell(index) {
             if (store.getState().hoveredCell !== index) {

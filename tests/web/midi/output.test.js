@@ -1,21 +1,25 @@
 import assert from "node:assert/strict";
 import { before, describe, it, mock } from "node:test";
 
-import { createMidiOutput } from "../../../web/js/audio/midiOutput.js";
-import { MIDI_CHANNEL_COUNT } from "../../../web/js/audio/midiSchedule.js";
+import { createMidiConnection } from "../../../web/js/midi/connection.js";
+import { createEchoLog } from "../../../web/js/midi/echoLog.js";
+import { createMidiOutput } from "../../../web/js/midi/output.js";
+import { MIDI_CHANNEL_COUNT } from "../../../web/js/midi/schedule.js";
 import {
     createFakeMidiAccess,
     createFakeMidiPort,
     createGrantingEnvironment,
+    createManualMidiClock,
+    createManualTimers,
     createMidiReports,
     settle,
 } from "./fakeMidiAccess.js";
 import { describeMessages, findSoundingNotes, readChannels, readVelocities } from "./midiTraffic.js";
 
-/** @typedef {import("../../../web/js/audio/midiOutput.js").MidiEnvironment} MidiEnvironment */
 /** @typedef {import("./fakeMidiAccess.js").FakeMidiPort} FakeMidiPort */
 
 const LEAD_SECONDS = 0.125;
+const CLICK_LEAD_SECONDS = 0.02;
 const VELOCITY = 80;
 const CHORD = [
     { note: 60, delaySeconds: 0 },
@@ -28,27 +32,40 @@ const ARPEGGIO = [
 ];
 
 /**
- * @param {MidiEnvironment} environment
- */
-function openOutput(environment) {
-    const reports = createMidiReports();
-    const output = createMidiOutput({
-        environment,
-        onPortsChange: (status, ports) => reports.portChanges.push({ status, ports }),
-        onPortFailure: (portId) => reports.failedPorts.push(portId),
-    });
-    return { output, reports };
-}
-
-/**
- * A synthesizer and a virtual cable, offered on a granting secure page.
+ * A synthesizer and a virtual cable, offered on a granting secure page, with a MIDI output on a clock the test
+ * moves by hand.
  */
 function openStudio() {
     const synthesizer = createFakeMidiPort("synthesizer", "Synthesizer");
     const cable = createFakeMidiPort("cable", "Virtual cable");
-    const access = createFakeMidiAccess([synthesizer, cable]);
+    const access = createFakeMidiAccess([synthesizer, cable], []);
     const clock = { milliseconds: 1000 };
-    return { synthesizer, cable, access, clock, ...openOutput(createGrantingEnvironment(access, clock)) };
+    const timers = createManualTimers(clock);
+    const reports = createMidiReports();
+    const echoLog = createEchoLog();
+    const connection = createMidiConnection({
+        environment: createGrantingEnvironment(access),
+        onPortsChange: (status, ports) => reports.portChanges.push({ status, ports }),
+    });
+    const output = createMidiOutput({
+        connection,
+        clock: createManualMidiClock(clock, timers),
+        echoLog,
+        onPortFailure: (portId) => reports.failedPorts.push(portId),
+    });
+    return { synthesizer, cable, access, clock, timers, echoLog, connection, output, reports };
+}
+
+/**
+ * The studio with the synthesizer chosen and its opening messages cleared.
+ */
+async function openStudioOnSynthesizer() {
+    const studio = openStudio();
+    await studio.connection.connect();
+    studio.output.select("synthesizer");
+    await settle();
+    studio.synthesizer.sent.length = 0;
+    return studio;
 }
 
 /**
@@ -65,69 +82,11 @@ before(() => {
     mock.method(console, "warn", () => {});
 });
 
-describe("Connecting in a browser that offers no MIDI", () => {
-    const granting = createGrantingEnvironment(createFakeMidiAccess([]), { milliseconds: 0 });
-
-    it("asks for a secure page when the page came over plain http", async () => {
-        const { output, reports } = openOutput({ ...granting, isSecureContext: false });
-        await output.connect();
-        assert.deepEqual(reports.portChanges, [{ status: "insecure", ports: [] }]);
-    });
-
-    it("tells that the browser has no Web MIDI", async () => {
-        const { output, reports } = openOutput({ ...granting, requestMIDIAccess: null });
-        await output.connect();
-        assert.deepEqual(reports.portChanges, [{ status: "unsupported", ports: [] }]);
-    });
-
-    it("tells that access was refused", async () => {
-        const refusing = async () => {
-            throw new DOMException("Refused", "NotAllowedError");
-        };
-        const { output, reports } = openOutput({ ...granting, requestMIDIAccess: refusing });
-        await output.connect();
-        assert.deepEqual(
-            reports.portChanges.map(({ status }) => status),
-            ["pending", "denied"],
-        );
-    });
-
-    it("lets unexpected failures through", async () => {
-        const broken = async () => {
-            throw new TypeError("Broken");
-        };
-        const { output } = openOutput({ ...granting, requestMIDIAccess: broken });
-        await assert.rejects(output.connect(), TypeError);
-    });
-});
-
 describe("Playing on a synthesizer scenario", () => {
-    const { synthesizer, cable, access, clock, output, reports } = openStudio();
-
-    it("lists the ports once access is granted", async () => {
-        await output.connect();
-        assert.deepEqual(reports.portChanges, [
-            { status: "pending", ports: [] },
-            {
-                status: "ready",
-                ports: [
-                    { id: "synthesizer", name: "Synthesizer" },
-                    { id: "cable", name: "Virtual cable" },
-                ],
-            },
-        ]);
-    });
-
-    it("lists the ports again as they come and go", () => {
-        access.outputs.delete("cable");
-        access.announceChange();
-        assert.deepEqual(reports.portChanges.at(-1), { status: "ready", ports: [{ id: "synthesizer", name: "Synthesizer" }] });
-        access.outputs.set("cable", cable);
-        access.announceChange();
-        assert.equal(reports.portChanges.at(-1)?.ports.length, 2);
-    });
+    const { synthesizer, cable, clock, timers, connection, output, reports } = openStudio();
 
     it("opens the chosen port and ends notes an earlier visit left on", async () => {
+        await connection.connect();
         output.select("synthesizer");
         await settle();
         assert.deepEqual(synthesizer.lifecycle, ["open"]);
@@ -156,23 +115,19 @@ describe("Playing on a synthesizer scenario", () => {
         ]);
     });
 
-    it("leaves a sounding note alone when its key is painted", () => {
+    it("strikes again a note a chord holds when its key is clicked", () => {
         output.playNote(60, LEAD_SECONDS, VELOCITY);
-        assert.deepEqual(takeSent(synthesizer), []);
+        assert.deepEqual(takeSent(synthesizer), ["off 60 at 2124", "on 60 at 2125"]);
     });
 
-    it("sounds a painted key's note for a while", () => {
-        output.playNote(62, LEAD_SECONDS, VELOCITY);
-        const [noteOn, noteOff] = synthesizer.sent;
-        assert.equal(noteOn.time, 2125);
-        assert.ok(noteOff.time > noteOn.time);
-        assert.deepEqual(findSoundingNotes(synthesizer.sent), []);
-        synthesizer.sent.length = 0;
+    it("ends a clicked key's note after a while", () => {
+        timers.advanceTo(3000);
+        assert.deepEqual(takeSent(synthesizer), ["off 60 at 2725"]);
     });
 
     it("ends held notes at the requested time", () => {
         output.releaseAll(1);
-        assert.deepEqual(takeSent(synthesizer), ["off 60 at 3000", "off 64 at 3000"]);
+        assert.deepEqual(takeSent(synthesizer), ["off 64 at 4000"]);
     });
 
     it("leaves no note on after a channel change in the middle of an arpeggio", () => {
@@ -211,8 +166,84 @@ describe("Playing on a synthesizer scenario", () => {
     });
 });
 
+describe("Clicking keys one after another scenario", () => {
+    /** @type {Awaited<ReturnType<typeof openStudioOnSynthesizer>>} */
+    let studio;
+
+    before(async () => {
+        studio = await openStudioOnSynthesizer();
+    });
+
+    it("ends each clicked note as the next one starts, a repeated pitch included", () => {
+        const { output, timers, synthesizer } = studio;
+        output.playNote(64, CLICK_LEAD_SECONDS, VELOCITY);
+        timers.advanceTo(1250);
+        output.playNote(59, CLICK_LEAD_SECONDS, VELOCITY);
+        timers.advanceTo(1500);
+        output.playNote(64, CLICK_LEAD_SECONDS, VELOCITY);
+        assert.deepEqual(takeSent(synthesizer), [
+            "on 64 at 1020",
+            "off 64 at 1269",
+            "on 59 at 1270",
+            "off 59 at 1519",
+            "on 64 at 1520",
+        ]);
+    });
+
+    it("ends the last clicked note after a while", () => {
+        studio.timers.advanceTo(3000);
+        assert.deepEqual(takeSent(studio.synthesizer), ["off 64 at 2120"]);
+        assert.equal(studio.timers.countPending(), 0);
+    });
+
+    it("ends a clicked note as a chord starts", () => {
+        const { output, timers, synthesizer } = studio;
+        output.playNote(62, CLICK_LEAD_SECONDS, VELOCITY);
+        output.playChord(CHORD, LEAD_SECONDS, VELOCITY);
+        assert.deepEqual(takeSent(synthesizer), ["on 62 at 3020", "off 62 at 3125", "on 60 at 3125", "on 64 at 3125"]);
+        assert.equal(timers.countPending(), 0);
+    });
+
+    it("ends every chord note as a clicked note starts, one note at a time", () => {
+        const { output, timers, synthesizer } = studio;
+        output.setOneNoteAtATime(true);
+        output.playChord(ARPEGGIO, LEAD_SECONDS, VELOCITY);
+        synthesizer.sent.length = 0;
+        timers.advanceTo(4000);
+        output.playNote(62, CLICK_LEAD_SECONDS, VELOCITY);
+        assert.deepEqual(takeSent(synthesizer), ["off 67 at 4019", "on 62 at 4020"]);
+    });
+
+    it("ends a clicked note on release", () => {
+        studio.output.releaseAll(0);
+        assert.deepEqual(takeSent(studio.synthesizer), ["off 62 at 4021"]);
+        assert.equal(studio.timers.countPending(), 0);
+    });
+});
+
+describe("Telling the notes sent apart from notes played scenario", () => {
+    /** @type {Awaited<ReturnType<typeof openStudioOnSynthesizer>>} */
+    let studio;
+
+    before(async () => {
+        studio = await openStudioOnSynthesizer();
+    });
+
+    it("notes every note-on sent in the echo log", () => {
+        studio.output.playChord(CHORD, LEAD_SECONDS, VELOCITY);
+        assert.equal(studio.echoLog.takeEcho(60, 1125), true);
+        assert.equal(studio.echoLog.takeEcho(64, 1125), true);
+    });
+
+    it("leaves note-offs and other notes out of the echo log", () => {
+        studio.output.releaseAll(0);
+        assert.equal(studio.echoLog.takeEcho(60, 1125), false);
+        assert.equal(studio.echoLog.takeEcho(62, 1125), false);
+    });
+});
+
 describe("Reconnecting a plugged back device scenario", () => {
-    const { synthesizer, output } = openStudio();
+    const { synthesizer, connection, output } = openStudio();
 
     it("does nothing before a port is chosen", () => {
         output.reconnect();
@@ -220,7 +251,7 @@ describe("Reconnecting a plugged back device scenario", () => {
     });
 
     it("closes and opens the port again, ending every note", async () => {
-        await output.connect();
+        await connection.connect();
         output.select("synthesizer");
         await settle();
         output.playChord(ARPEGGIO, LEAD_SECONDS, VELOCITY);
@@ -234,11 +265,11 @@ describe("Reconnecting a plugged back device scenario", () => {
 });
 
 describe("A port another program holds scenario", () => {
-    const { synthesizer, output, reports } = openStudio();
+    const { synthesizer, connection, output, reports } = openStudio();
 
     it("gives up a port that refuses to open and tells which", async () => {
         synthesizer.openFailure = new DOMException("Busy", "InvalidAccessError");
-        await output.connect();
+        await connection.connect();
         output.select("synthesizer");
         await settle();
         assert.deepEqual(reports.failedPorts, ["synthesizer"]);

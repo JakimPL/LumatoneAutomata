@@ -22,7 +22,7 @@ const MIDI_NAME = "readout.sound.midi";
  * @returns {string}
  */
 export function describeSound({ soundSource, midi }) {
-    const midiAlone = midi.portId !== null && !midi.builtInSound;
+    const midiAlone = midi.output.portId !== null && !midi.builtInSound;
     return getMessage(midiAlone ? MIDI_NAME : SOURCE_NAMES[soundSource]);
 }
 

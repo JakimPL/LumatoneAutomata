@@ -9,13 +9,12 @@ import { createMemoryStorage } from "./fakeStorage.js";
 /** @type {MidiState} */
 const CHOSEN = {
     status: "ready",
-    ports: [{ id: "synthesizer", name: "Synthesizer" }],
-    portId: "synthesizer",
-    portName: "Synthesizer",
+    ports: { output: [{ id: "synthesizer", name: "Synthesizer" }], input: [{ id: "keyboard", name: "Keyboard" }] },
+    output: { portId: "synthesizer", portName: "Synthesizer", unavailablePortId: null },
+    input: { portId: "keyboard", portName: "Keyboard", unavailablePortId: null },
     channel: 3,
     builtInSound: false,
     oneNoteAtATime: true,
-    unavailablePortId: null,
 };
 
 function openPreferences() {
@@ -47,10 +46,11 @@ describe("Remembering MIDI choices scenario", () => {
         assert.equal(preferences.load(), null);
     });
 
-    it("brings back the port name and the choices", () => {
+    it("brings back the port names and the choices", () => {
         preferences.save(CHOSEN);
         assert.deepEqual(preferences.load(), {
-            portName: "Synthesizer",
+            outputPortName: "Synthesizer",
+            inputPortName: "Keyboard",
             channel: 3,
             builtInSound: false,
             oneNoteAtATime: true,
@@ -64,8 +64,25 @@ describe("Reading damaged MIDI choices", () => {
     });
 
     it("keeps the valid choices and sets aside the rest", () => {
-        const damaged = JSON.stringify({ portName: 5, channel: 16, builtInSound: "yes", oneNoteAtATime: true });
+        const damaged = JSON.stringify({
+            portName: 5,
+            inputPortName: [],
+            channel: 16,
+            builtInSound: "yes",
+            oneNoteAtATime: true,
+        });
         assert.deepEqual(loadStoredText(damaged), { ...loadStoredText("{}"), oneNoteAtATime: true });
+    });
+
+    it("reads the output port of choices saved before the input existed", () => {
+        const saved = JSON.stringify({ portName: "Synthesizer", channel: 3, builtInSound: true, oneNoteAtATime: false });
+        assert.deepEqual(loadStoredText(saved), {
+            outputPortName: "Synthesizer",
+            inputPortName: null,
+            channel: 3,
+            builtInSound: true,
+            oneNoteAtATime: false,
+        });
     });
 
     it("sets aside a channel between whole numbers", () => {
