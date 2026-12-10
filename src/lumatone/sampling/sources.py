@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict
 from lumatone.sampling.notes import flat_name, parse_note_name, sharp_name
 
 IOWA_ROOT: Final = "https://theremin.music.uiowa.edu/sound files/MIS Pitches - 2014"
-VCSL_ROOT: Final = "https://raw.githubusercontent.com/sgossner/VCSL/master"
+VCSL_ROOT: Final = "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e"
 VCSL_PIANO_FOLDER: Final = "Chordophones/Zithers/Grand Piano, Steinway B/Sus"
 VCSL_HARP_FOLDER: Final = "Chordophones/Composite Chordophones/Concert Harp"
 VCSL_PIANO_LAYER: Final = "vl3"
